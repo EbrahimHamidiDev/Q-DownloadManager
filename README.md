@@ -354,7 +354,17 @@ We also acknowledge the developers and maintainers of the open-source technologi
 - [Vazirmatn Font](https://github.com/rastikerdar/vazirmatn)
 
 ---
+## ☕ Support QDM Development
 
+Enjoying QDM? If you find this software useful, consider buying me a coffee to support its development! ❤️
+
+Your support motivates me to keep improving QDM, adding new features, and growing the project.
+
+<p align="center">   <strong>₿ Bitcoin (BTC)</strong>   <br>   <code>bc1qx6tcwg04xwe02quhj4nrltarh07a3e3h3vlakj</code>   <br><br>   <strong>🔺 Tron (TRC20)</strong>   <br>   <code>TZCFMEPqoKXRCBLYZnNMb2NQ9xssdPFBqz</code> </p>
+
+<p align="center">   Thank you for your support! ❤️ </p>
+
+---
 ## 📜 License
 
 QDM is released under the **MIT License**.

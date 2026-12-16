@@ -8,7 +8,7 @@
 
 \<p align="center">   \<a href="README.md">🇬🇧 English\</a> |   \<a href="README.fa.md">🇮🇷 فارسی\</a> \</p>
 
-\<p align="center">   \<img src="[https://img.shields.io/github/v/release/OWNER/REPO?style=for-the-badge&color=2563EB&label=Latest%20Release](https://img.shields.io/github/v/release/OWNER/REPO?style=for-the-badge\&color=2563EB\&label=Latest%20Release)" alt="آخرین نسخه">   \<img src="[https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge)" alt="ویندوز">   \<img src="[https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge)" alt=".NET 8">   \<img src="[https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge](https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge)" alt="مجوز MIT"> \</p>
+\<p align="center">   \<img src="[https://img.shields.io/github/v/release/OWNER/REPO?style=for-the-badge&color=2563EB&label=آخرین%20نسخه](https://img.shields.io/github/v/release/OWNER/REPO?style=for-the-badge\&color=2563EB\&label=آخرین%20نسخه)" alt="آخرین نسخه">   \<img src="[https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge)" alt="ویندوز">   \<img src="[https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge)" alt=".NET 8">   \<img src="[https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge](https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge)" alt="مجوز MIT"> \</p>
 
 \<p align="center">   \<a href="../../releases/latest">📥 دریافت آخرین نسخه\</a>   \&nbsp; • \&nbsp;   \<a href="../../issues">🐛 گزارش مشکل\</a>   \&nbsp; • \&nbsp;   \<a href="../../releases">📋 تاریخچه انتشار نسخه‌ها\</a> \</p>
 
@@ -30,39 +30,11 @@
 &#x20; \<strong>🏠 پنجره اصلی\</strong>
 \</p>
 
-\<p align="center">
-&#x20; \<img src="docs/screenshots/main-midnight.png" width="90%" alt="پنجره اصلی QDM">
-\</p>
+\<p align="center">   \<img src="docs/screenshots/main-midnight.png" width="90%" alt="پنجره اصلی QDM"> \</p>
 
-\<table>
-&#x20; \<tr>
-&#x20;   \<td width="50%" align="center">
-&#x20;     \<strong>⚡ پنجره پیشرفت دانلود\</strong>
-&#x20;     \<br>\<br>
-&#x20;     \<img src="docs/screenshots/progress.png" width="100%" alt="پنجره پیشرفت دانلود">
-&#x20;   \</td>
-&#x20;   \<td width="50%" align="center">
-&#x20;     \<strong>🕹️ نمایش کلاسیک پیشرفت دانلود\</strong>
-&#x20;     \<br>\<br>
-&#x20;     \<img src="docs/screenshots/progress-classic.png" width="100%" alt="نمای کلاسیک پنجره پیشرفت دانلود">
-&#x20;   \</td>
-&#x20; \</tr>
-\</table>
+\<table>   \<tr>     \<td width="50%" align="center">       \<strong>⚡ پنجره پیشرفت دانلود\</strong>       \<br>\<br>       \<img src="docs/screenshots/progress.png" width="100%" alt="پنجره پیشرفت دانلود">     \</td>     \<td width="50%" align="center">       \<strong>🕹️ نمایش کلاسیک پیشرفت دانلود\</strong>       \<br>\<br>       \<img src="docs/screenshots/progress-classic.png" width="100%" alt="نمای کلاسیک پیشرفت دانلود">     \</td>   \</tr> \</table>
 
-\<table>
-&#x20; \<tr>
-&#x20;   \<td width="50%" align="center">
-&#x20;     \<strong>➕ افزودن دانلود\</strong>
-&#x20;     \<br>\<br>
-&#x20;     \<img src="docs/screenshots/add-url.png" width="100%" alt="پنجره افزودن دانلود">
-&#x20;   \</td>
-&#x20;   \<td width="50%" align="center">
-&#x20;     \<strong>🎨 پوسته‌ها و تنظیمات ظاهری\</strong>
-&#x20;     \<br>\<br>
-&#x20;     \<img src="docs/screenshots/settings-themes.png" width="100%" alt="پوسته‌ها و تنظیمات ظاهری">
-&#x20;   \</td>
-&#x20; \</tr>
-\</table>
+\<table>   \<tr>     \<td width="50%" align="center">       \<strong>➕ افزودن دانلود\</strong>       \<br>\<br>       \<img src="docs/screenshots/add-url.png" width="100%" alt="پنجره افزودن دانلود">     \</td>     \<td width="50%" align="center">       \<strong>🎨 پوسته‌ها و تنظیمات ظاهری\</strong>       \<br>\<br>       \<img src="docs/screenshots/settings-themes.png" width="100%" alt="پوسته‌ها و تنظیمات ظاهری">     \</td>   \</tr> \</table>
 
 ---
 

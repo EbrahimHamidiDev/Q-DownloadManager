@@ -1,0 +1,71 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      CERT_B64: ${{ secrets.CERT_PFX_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Install NSIS
+        run: choco install nsis -y
+      - name: Restore signing certificate (optional)
+        if: env.CERT_B64 != ''
+        shell: pwsh
+        run: |
+          [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\cert.pfx", [Convert]::FromBase64String($env:CERT_B64))
+          "QDM_CERT_PFX=$env:RUNNER_TEMP\cert.pfx" >> $env:GITHUB_ENV
+          "QDM_CERT_PASS=${{ secrets.CERT_PASS }}" >> $env:GITHUB_ENV
+      - name: Build
+        shell: pwsh
+        run: |
+          $env:PATH += ";C:\Program Files (x86)\NSIS"
+          ./build.ps1
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/release/*
+          body_path: CHANGELOG.md
+
+  scoop:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Update Scoop manifest
+        shell: pwsh
+        run: |
+          $ver = "${{ github.ref_name }}".TrimStart("v")
+          $url = "https://github.com/${{ github.repository }}/releases/download/v$ver/QDM-Portable-$ver.zip"
+          Invoke-WebRequest $url -OutFile p.zip
+          $hash = (Get-FileHash p.zip -Algorithm SHA256).Hash.ToLower()
+          $j = Get-Content bucket/qdm.json -Raw | ConvertFrom-Json
+          $j.version = $ver
+          $j.architecture.'64bit'.url = $url
+          $j.architecture.'64bit'.hash = $hash
+          $j | ConvertTo-Json -Depth 10 | Set-Content bucket/qdm.json -Encoding utf8
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add bucket/qdm.json
+          git commit -m "scoop: qdm $ver"
+          git push
+
+  winget:
+    needs: build
+    runs-on: windows-latest
+    # Runs only after the first version is already accepted in microsoft/winget-pkgs
+    if: ${{ vars.WINGET_ENABLED == 'true' }}
+    steps:
+      - uses: vedantmgoyal9/winget-releaser@main
+        with:
+          identifier: EbrahimHamidiMehr.QDM
+          installers-regex: 'QDM-Setup-.*\.exe$'
+          token: ${{ secrets.WINGET_TOKEN }}

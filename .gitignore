@@ -1,0 +1,65 @@
+# ---- .NET / Visual Studio ----
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/
+.idea/
+*.rsuser
+*.cache
+*.log
+*.binlog
+TestResults/
+*.nupkg
+project.lock.json
+launchSettings.json
+
+# ---- Build and release output (published on GitHub Releases, not in git) ----
+release/
+dist/
+extension/dist/
+installer/*.exe
+*.exe
+*.msi
+*.xpi
+*.zip
+SHA256.txt
+SHA256SUMS.txt
+
+# ---- Runtime data that must never be committed ----
+settings.json
+downloads.json
+queues.json
+crash.txt
+qdm.log
+Data/
+Temp/
+Tools/
+portable
+
+# ---- Secrets and signing ----
+*.pfx
+*.p12
+*.snk
+*.key
+*.pem
+.env
+.env.*
+secrets.json
+appsettings.*.local.json
+
+# ---- OS / editor clutter ----
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+*~
+*.swp
+*.tmp
+*.bak

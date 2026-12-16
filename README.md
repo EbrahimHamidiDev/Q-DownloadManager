@@ -9,6 +9,8 @@
   <strong>A fast, powerful, and modern download manager for Windows.</strong>
   <br>
   Designed for speed, reliability, and a smooth downloading experience.
+  <br><br>
+  🤖 <strong>Developed with the assistance of AI tools.</strong>
 </p>
 
 <p align="center">

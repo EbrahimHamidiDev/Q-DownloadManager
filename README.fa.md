@@ -354,7 +354,15 @@ QDM یک پروژه مستقل است و این قدردانی صرفاً به �
 - [Vazirmatn Font](https://github.com/rastikerdar/vazirmatn)
 
 ---
+## 🙏 قدردانی و سپاسگزاری
 
+اگر از QDM خوشتون اومده و این نرم‌افزار براتون مفید بوده، می‌تونید با خرید یک قهوه از توسعه اون حمایت کنید! ❤️
+
+حمایت شما به من انگیزه می‌ده تا توسعه QDM رو ادامه بدم، امکانات جدیدی اضافه کنم و پروژه رو بهتر کنم.
+
+<p align="center">   <strong>₿ Bitcoin (BTC)</strong>   <br>   <code>bc1qx6tcwg04xwe02quhj4nrltarh07a3e3h3vlakj</code>   <br><br>   <strong>🔺 Tron (TRC20)</strong>   <br>   <code>TZCFMEPqoKXRCBLYZnNMb2NQ9xssdPFBqz</code> </p>
+
+<p align="center">   از حمایت و همراهی شما صمیمانه ممنونم! ❤️ </p>
 ## 📜 مجوز انتشار
 
 QDM تحت مجوز **MIT License** منتشر شده است.

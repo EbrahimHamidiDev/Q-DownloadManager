@@ -1,4 +1,5 @@
- <p align="center">
+
+<p align="center">
   <img src="src/QDM/Assets/qdm256.png" width="112" alt="QDM Logo">
 </p>
 
@@ -44,13 +45,43 @@ Whether you're downloading large files, videos, documents, or multiple files sim
 
 ## 🖼️ Screenshots
 
-<p align="center">   <strong>🏠 Main Window</strong> </p>
+<p align="center">
+  <strong>🏠 Main Window</strong>
+</p>
 
-<p align="center">   <img src="docs/screenshots/main-midnight.png" width="90%" alt="QDM Main Window"> </p>
+<p align="center">
+  <img src="docs/screenshots/main-midnight.png" width="90%" alt="QDM Main Window">
+</p>
 
-<table>   <tr>     <td width="50%" align="center">       <strong>⚡ Download Progress</strong>       <br><br>       <img src="docs/screenshots/progress.png" width="100%" alt="Download Progress">     </td>     <td width="50%" align="center">       <strong>🕹️ Classic Download Progress</strong>       <br><br>       <img src="docs/screenshots/progress-classic.png" width="100%" alt="Classic Download Progress">     </td>   </tr> </table>
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>⚡ Download Progress</strong>
+      <br><br>
+      <img src="docs/screenshots/progress.png" width="100%" alt="Download Progress">
+    </td>
+    <td width="50%" align="center">
+      <strong>🕹️ Classic Download Progress</strong>
+      <br><br>
+      <img src="docs/screenshots/progress-classic.png" width="100%" alt="Classic Download Progress">
+    </td>
+  </tr>
+</table>
 
-<table>   <tr>     <td width="50%" align="center">       <strong>➕ Add Download</strong>       <br><br>       <img src="docs/screenshots/add-url.png" width="100%" alt="Add Download">     </td>     <td width="50%" align="center">       <strong>🎨 Themes & Appearance</strong>       <br><br>       <img src="docs/screenshots/settings-themes.png" width="100%" alt="Themes and Appearance">     </td>   </tr> </table>
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>➕ Add Download</strong>
+      <br><br>
+      <img src="docs/screenshots/add-url.png" width="100%" alt="Add Download">
+    </td>
+    <td width="50%" align="center">
+      <strong>🎨 Themes & Appearance</strong>
+      <br><br>
+      <img src="docs/screenshots/settings-themes.png" width="100%" alt="Themes and Appearance">
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -308,9 +339,9 @@ Every contribution helps make QDM better. ❤️
 
 ## 🙏 Acknowledgements
 
-A special thank you to **[AB Download Manager](https://abdownloadmanager.com/)** for its inspiration and for being part of the open-source download manager ecosystem.
+A special thank you to **[AB Download Manager](https://abdownloadmanager.com/)** for inspiring aspects of QDM's design.
 
-We appreciate the work and effort behind projects that help make download management better for everyone.
+QDM is an independent project, and this acknowledgment is intended to recognize design inspiration only.
 
 We also acknowledge the developers and maintainers of the open-source technologies used by QDM, including:
 

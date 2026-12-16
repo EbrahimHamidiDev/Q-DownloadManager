@@ -32,29 +32,18 @@
 
 ## 🖼️ تصاویر محیط برنامه
 
+## 🖼️ تصاویر محیط برنامه
+
 \<p align="center">
 &#x20; \<strong>🏠 پنجره اصلی\</strong>
 \</p>
 
-\<p align="center">
-&#x20; \<img src="docs/screenshots/main-midnight.png" width="90%" alt="پنجره اصلی QDM">
-\</p>
+\<p align="center">   \<img src="docs/screenshots/main-midnight.png" width="90%" alt="پنجره اصلی QDM"> \</p>
 
-\<p align="center">
-&#x20; \<strong>⚡ نمایش روند دانلود\</strong>
-\</p>
-
-\<p align="center">
-&#x20; \<img src="docs/screenshots/progress.png" width="90%" alt="پنجره پیشرفت دانلود">
-\</p>
-
-\<p align="center">
-&#x20; \<strong>🕹️ نمایش کلاسیک روند دانلود\</strong>
-\</p>
-
-\<p align="center">   \<img src="docs/screenshots/progress-classic.png" width="90%" alt="نمای کلاسیک پنجره پیشرفت دانلود"> \</p>
+\<table>   \<tr>     \<td width="50%" align="center">       \<strong>⚡ نمایش روند دانلود\</strong>       \<br>\<br>       \<img src="docs/screenshots/progress.png" width="100%" alt="پنجره پیشرفت دانلود">     \</td>     \<td width="50%" align="center">       \<strong>🕹️ نمایش کلاسیک روند دانلود\</strong>       \<br>\<br>       \<img src="docs/screenshots/progress-classic.png" width="100%" alt="نمای کلاسیک پنجره پیشرفت دانلود">     \</td>   \</tr> \</table>
 
 \<table>   \<tr>     \<td width="50%" align="center">       \<strong>➕ افزودن دانلود\</strong>       \<br>\<br>       \<img src="docs/screenshots/add-url.png" width="100%" alt="افزودن دانلود">     \</td>     \<td width="50%" align="center">       \<strong>🎨 پوسته‌ها و ظاهر برنامه\</strong>       \<br>\<br>       \<img src="docs/screenshots/settings-themes.png" width="100%" alt="پوسته‌ها و تنظیمات ظاهری">     \</td>   \</tr> \</table>
+
 
 ---
 

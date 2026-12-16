@@ -34,11 +34,11 @@
 
 ## ✨ About QDM
 
-**QDM (Q Download Manager)** is a modern, feature-rich download manager built for Windows, using WPF and .NET 8.
+**QDM (Q Download Manager)** is a modern, feature-rich download manager built for Windows using WPF and .NET 8.
 
-It combines an efficient multi-connection download engine, intelligent queue management, browser integration, media downloading, and a customizable interface in one lightweight desktop application.
+It combines an efficient multi-connection download engine, intelligent queue management, browser integration, media downloading, and a customizable interface in one desktop application.
 
-Whether you're downloading large files, videos, documents, or multiple files at once, QDM is designed to make the process faster, easier, and more reliable.
+Whether you're downloading large files, videos, documents, or multiple files simultaneously, QDM is designed to make the process faster, easier, and more reliable.
 
 ---
 
@@ -58,6 +58,14 @@ Whether you're downloading large files, videos, documents, or multiple files at 
 
 <p align="center">
   <img src="docs/screenshots/progress.png" width="90%" alt="Download Progress">
+</p>
+
+<p align="center">
+  <strong>🕹️ Classic Download Progress</strong>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/progress-classic.png" width="90%" alt="Classic Download Progress">
 </p>
 
 <table>
@@ -98,7 +106,7 @@ Whether you're downloading large files, videos, documents, or multiple files at 
   - 🎬 Videos
   - 🎵 Music
   - 📄 Documents
-  - 📦 Compressed files
+  - 📦 Compressed Files
   - 💻 Programs
   - 🖼️ Images
 - Editable download categories.
@@ -135,13 +143,13 @@ Whether you're downloading large files, videos, documents, or multiple files at 
 - Batch downloading with support for:
   - Numbered file patterns such as `file[001-120].jpg`
   - Numeric ranges
-  - Pasted lists of URLs
+  - Pasted URL lists
 
 ### 🛡️ Security & Reliability
 
 - Antivirus scanning after downloads.
 - MD5, SHA-1, and SHA-256 checksum verification.
-- Windows DPAPI encryption for website and proxy passwords.
+- Site and proxy passwords encrypted using Windows DPAPI.
 - SHA-256 verification for updates.
 - Authenticode signature verification when available.
 - Proxy support:
@@ -154,12 +162,12 @@ Whether you're downloading large files, videos, documents, or multiple files at 
 ### 🎨 User Interface & Experience
 
 - English and Persian language support.
-- Complete right-to-left layout for Persian.
+- Full right-to-left layout for Persian.
 - Vazirmatn font for Persian and Inter for Latin text.
 - **14 built-in themes.**
 - Custom accent colors.
 - Midnight theme enabled by default.
-- Detailed download progress window featuring:
+- Advanced download progress window featuring:
   - Real-time speed graph.
   - Download segment visualization.
   - Connection status table.
@@ -221,7 +229,7 @@ scoop install qdm/qdm
 
 > ⚠️ **Windows SmartScreen Notice**
 >
-> The installer is not currently code-signed. Windows SmartScreen may display a warning when you run it.
+> The installer is not currently code-signed, so Windows SmartScreen may display a warning when you run it.
 >
 > If you trust the source, select **More info → Run anyway**. For additional verification, compare the downloaded file's SHA-256 hash with `SHA256SUMS.txt`.
 

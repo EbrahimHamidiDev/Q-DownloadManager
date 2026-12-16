@@ -10,13 +10,7 @@
 
 \<p align="center">   \<img src="[https://img.shields.io/github/v/release/OWNER/REPO?style=for-the-badge&color=2563EB&label=Latest%20Release](https://img.shields.io/github/v/release/OWNER/REPO?style=for-the-badge\&color=2563EB\&label=Latest%20Release)" alt="آخرین نسخه">   \<img src="[https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge)" alt="ویندوز">   \<img src="[https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge)" alt=".NET 8">   \<img src="[https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge](https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge)" alt="مجوز MIT"> \</p>
 
-\<p align="center">
-&#x20; \<a href="../../releases/latest">📥 دریافت آخرین نسخه\</a>
-&#x20; \&nbsp; • \&nbsp;
-&#x20; \<a href="../../issues">🐛 گزارش مشکل\</a>
-&#x20; \&nbsp; • \&nbsp;
-&#x20; \<a href="../../releases">📋 تاریخچه نسخه‌ها\</a>
-\</p>
+\<p align="center">   \<a href="../../releases/latest">📥 دریافت آخرین نسخه\</a>   \&nbsp; • \&nbsp;   \<a href="../../issues">🐛 گزارش مشکل\</a>   \&nbsp; • \&nbsp;   \<a href="../../releases">📋 تاریخچه انتشار نسخه‌ها\</a> \</p>
 
 ---
 
@@ -24,13 +18,11 @@
 
 **QDM (Q Download Manager)** یک نرم‌افزار مدرن و مجهز برای مدیریت دانلود در ویندوز است که با استفاده از WPF و .NET 8 توسعه داده شده است.
 
-این نرم‌افزار مجموعه‌ای از قابلیت‌ها مانند موتور دانلود چنداتصالی، مدیریت هوشمند صف‌ها، یکپارچه‌سازی با مرورگرها، دانلود محتوای رسانه‌ای و رابط کاربری قابل شخصی‌سازی را در قالب یک برنامه دسکتاپ ارائه می‌دهد.
+این نرم‌افزار موتور دانلود چنداتصالی کارآمد، مدیریت هوشمند صف‌ها، یکپارچه‌سازی با مرورگرها، دانلود محتوای رسانه‌ای و رابط کاربری قابل شخصی‌سازی را در قالب یک برنامه دسکتاپ ارائه می‌دهد.
 
-چه قصد دانلود فایل‌های حجیم را داشته باشید و چه بخواهید ویدیوها، اسناد یا چندین فایل را به‌صورت هم‌زمان دریافت کنید، QDM برای ارائه تجربه‌ای سریع‌تر، آسان‌تر و مطمئن‌تر طراحی شده است.
+چه بخواهید فایل‌های حجیم، ویدیوها، اسناد یا چندین فایل را به‌صورت هم‌زمان دانلود کنید، QDM برای ارائه تجربه‌ای سریع‌تر، آسان‌تر و مطمئن‌تر طراحی شده است.
 
 ---
-
-## 🖼️ تصاویر محیط برنامه
 
 ## 🖼️ تصاویر محیط برنامه
 
@@ -38,12 +30,39 @@
 &#x20; \<strong>🏠 پنجره اصلی\</strong>
 \</p>
 
-\<p align="center">   \<img src="docs/screenshots/main-midnight.png" width="90%" alt="پنجره اصلی QDM"> \</p>
+\<p align="center">
+&#x20; \<img src="docs/screenshots/main-midnight.png" width="90%" alt="پنجره اصلی QDM">
+\</p>
 
-\<table>   \<tr>     \<td width="50%" align="center">       \<strong>⚡ نمایش روند دانلود\</strong>       \<br>\<br>       \<img src="docs/screenshots/progress.png" width="100%" alt="پنجره پیشرفت دانلود">     \</td>     \<td width="50%" align="center">       \<strong>🕹️ نمایش کلاسیک روند دانلود\</strong>       \<br>\<br>       \<img src="docs/screenshots/progress-classic.png" width="100%" alt="نمای کلاسیک پنجره پیشرفت دانلود">     \</td>   \</tr> \</table>
+\<table>
+&#x20; \<tr>
+&#x20;   \<td width="50%" align="center">
+&#x20;     \<strong>⚡ پنجره پیشرفت دانلود\</strong>
+&#x20;     \<br>\<br>
+&#x20;     \<img src="docs/screenshots/progress.png" width="100%" alt="پنجره پیشرفت دانلود">
+&#x20;   \</td>
+&#x20;   \<td width="50%" align="center">
+&#x20;     \<strong>🕹️ نمایش کلاسیک پیشرفت دانلود\</strong>
+&#x20;     \<br>\<br>
+&#x20;     \<img src="docs/screenshots/progress-classic.png" width="100%" alt="نمای کلاسیک پنجره پیشرفت دانلود">
+&#x20;   \</td>
+&#x20; \</tr>
+\</table>
 
-\<table>   \<tr>     \<td width="50%" align="center">       \<strong>➕ افزودن دانلود\</strong>       \<br>\<br>       \<img src="docs/screenshots/add-url.png" width="100%" alt="افزودن دانلود">     \</td>     \<td width="50%" align="center">       \<strong>🎨 پوسته‌ها و ظاهر برنامه\</strong>       \<br>\<br>       \<img src="docs/screenshots/settings-themes.png" width="100%" alt="پوسته‌ها و تنظیمات ظاهری">     \</td>   \</tr> \</table>
-
+\<table>
+&#x20; \<tr>
+&#x20;   \<td width="50%" align="center">
+&#x20;     \<strong>➕ افزودن دانلود\</strong>
+&#x20;     \<br>\<br>
+&#x20;     \<img src="docs/screenshots/add-url.png" width="100%" alt="پنجره افزودن دانلود">
+&#x20;   \</td>
+&#x20;   \<td width="50%" align="center">
+&#x20;     \<strong>🎨 پوسته‌ها و تنظیمات ظاهری\</strong>
+&#x20;     \<br>\<br>
+&#x20;     \<img src="docs/screenshots/settings-themes.png" width="100%" alt="پوسته‌ها و تنظیمات ظاهری">
+&#x20;   \</td>
+&#x20; \</tr>
+\</table>
 
 ---
 
@@ -57,7 +76,7 @@
 - اتصال مجدد خودکار با فاصله زمانی هوشمند بین تلاش‌ها.
 - مدیریت تطبیقی تعداد اتصال‌ها در مواجهه با پاسخ‌های HTTP 429 و 503.
 - بررسی فضای خالی دیسک پیش از شروع دانلود.
-- ذخیره‌سازی اتمی فایل‌ها برای کاهش احتمال باقی ماندن فایل‌های ناقص.
+- ذخیره‌سازی اتمی فایل‌ها برای کاهش احتمال ایجاد فایل‌های ناقص.
 - پشتیبانی از پروتکل‌های HTTP، HTTPS، FTP و FTPS.
 - محدودیت سرعت دانلود به‌صورت کلی و برای هر دانلود به‌صورت جداگانه.
 - تعیین سهمیه دانلود بر اساس بازه‌های زمانی قابل تنظیم.
@@ -134,8 +153,8 @@
   - نمایش گرافیکی بخش‌های دانلود.
   - جدول وضعیت اتصال‌ها.
 - اجرای خودکار عملیات سیستمی پس از پایان دانلود:
-  - خاموش کردن سیستم
-  - ورود به حالت خواب (Sleep)
+  - خاموش کردن سیستم (Shut down)
+  - حالت خواب (Sleep)
   - خواب زمستانی (Hibernate)
 - شمارش معکوس پیش از اجرای عملیات سیستمی با امکان لغو.
 - پشتیبانی از آیکون System Tray.
@@ -146,15 +165,15 @@
 
 ## 💻 حداقل سیستم موردنیاز
 
-| بخش              | مشخصات                                                       |
-| :--------------- | :----------------------------------------------------------- |
-| سیستم‌عامل       | Windows 10 (نسخه 1809 به بعد) / Windows 11                   |
-| معماری           | x64                                                          |
-| فریم‌ورک         | .NET 8                                                       |
-| Runtime          | برای نسخه‌های رسمی و مستقل نیازی به نصب جداگانه نیست         |
-| ابزارهای اختیاری | yt-dlp و FFmpeg (در صورت نیاز به‌صورت خودکار دریافت می‌شوند) |
+| بخش                 | مشخصات                                                       |
+| :------------------ | :----------------------------------------------------------- |
+| سیستم‌عامل          | Windows 10 (نسخه 1809 به بعد) / Windows 11                   |
+| معماری              | x64                                                          |
+| چارچوب نرم‌افزاری   | .NET 8                                                       |
+| محیط اجرا (Runtime) | برای نسخه‌های رسمی مستقل، نیازی به نصب جداگانه نیست          |
+| ابزارهای اختیاری    | yt-dlp و FFmpeg (در صورت نیاز به‌صورت خودکار دریافت می‌شوند) |
 
-**برای کامپایل و ساخت برنامه از سورس کد به موارد زیر نیاز دارید:**
+**برای ساخت برنامه از روی کد منبع به موارد زیر نیاز دارید:**
 
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 - [NSIS 3](https://nsis.sourceforge.io/) — فقط برای ساخت فایل نصب‌کننده.
@@ -184,7 +203,7 @@ scoop install qdm/qdm
 
 ۳. مطابق توضیحات زیر آن را نصب یا اجرا کنید.
 
-| فایل                              | توضیحات                                                                                                                         |
+| نام بسته                          | توضیحات                                                                                                                         |
 | :-------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
 | `QDM-Setup-x.y.z.exe`             | نسخه نصبی استاندارد؛ به‌صورت اختصاصی برای کاربر نصب می‌شود و به دسترسی مدیر سیستم نیاز ندارد.                                   |
 | `QDM-Portable-x.y.z.zip`          | نسخه قابل‌حمل؛ فایل را از حالت فشرده خارج کرده و `QDM.exe` را اجرا کنید. تنظیمات در پوشه `Data` کنار فایل اجرایی ذخیره می‌شوند. |
@@ -229,7 +248,7 @@ about:debugging#/runtime/this-firefox
 
 ---
 
-## 🛠️ ساخت برنامه از سورس کد
+## 🛠️ ساخت برنامه از کد منبع
 
 ابتدا مخزن پروژه را دریافت کنید:
 
@@ -244,7 +263,7 @@ cd REPO
 ./build.ps1
 ```
 
-اجرای مستقیم برنامه بدون ساخت بسته نصب:
+برای اجرای مستقیم برنامه بدون ساخت بسته نصب:
 
 ```powershell
 dotnet run --project src/QDM/QDM.csproj

@@ -44,44 +44,13 @@ Whether you're downloading large files, videos, documents, or multiple files sim
 
 ## 🖼️ Screenshots
 
-<p align="center">
-  <strong>🏠 Main Window</strong>
-</p>
+<p align="center">   <strong>🏠 Main Window</strong> </p>
 
-<p align="center">
-  <img src="docs/screenshots/main-midnight.png" width="90%" alt="QDM Main Window">
-</p>
+<p align="center">   <img src="docs/screenshots/main-midnight.png" width="90%" alt="QDM Main Window"> </p>
 
-<p align="center">
-  <strong>⚡ Download Progress</strong>
-</p>
+<table>   <tr>     <td width="50%" align="center">       <strong>⚡ Download Progress</strong>       <br><br>       <img src="docs/screenshots/progress.png" width="100%" alt="Download Progress">     </td>     <td width="50%" align="center">       <strong>🕹️ Classic Download Progress</strong>       <br><br>       <img src="docs/screenshots/progress-classic.png" width="100%" alt="Classic Download Progress">     </td>   </tr> </table>
 
-<p align="center">
-  <img src="docs/screenshots/progress.png" width="90%" alt="Download Progress">
-</p>
-
-<p align="center">
-  <strong>🕹️ Classic Download Progress</strong>
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/progress-classic.png" width="90%" alt="Classic Download Progress">
-</p>
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <strong>➕ Add Download</strong>
-      <br><br>
-      <img src="docs/screenshots/add-url.png" width="100%" alt="Add Download">
-    </td>
-    <td width="50%" align="center">
-      <strong>🎨 Themes & Appearance</strong>
-      <br><br>
-      <img src="docs/screenshots/settings-themes.png" width="100%" alt="Themes and Appearance">
-    </td>
-  </tr>
-</table>
+<table>   <tr>     <td width="50%" align="center">       <strong>➕ Add Download</strong>       <br><br>       <img src="docs/screenshots/add-url.png" width="100%" alt="Add Download">     </td>     <td width="50%" align="center">       <strong>🎨 Themes & Appearance</strong>       <br><br>       <img src="docs/screenshots/settings-themes.png" width="100%" alt="Themes and Appearance">     </td>   </tr> </table>
 
 ---
 

@@ -1,34 +1,22 @@
- <p align="center">
-  <img src="src/QDM/Assets/qdm256.png" width="112" alt="لوگوی QDM">
-</p>
+&#x20;\<p align="center">
+&#x20; \<img src="src/QDM/Assets/qdm256.png" width="112" alt="لوگوی QDM">
+\</p>
 
-<h1 align="center">🚀 QDM — مدیر دانلود Q</h1>
+\<h1 align="center">🚀 QDM — مدیر دانلود Q\</h1>
 
-<p align="center">
-  <strong>یک نرم‌افزار مدیریت دانلود سریع، قدرتمند و مدرن برای ویندوز.</strong>
-  <br>
-  طراحی‌شده برای سرعت، پایداری و تجربه‌ای روان در دانلود فایل‌ها.
-</p>
+\<p align="center">   \<strong>یک نرم‌افزار مدیریت دانلود سریع، قدرتمند و مدرن برای ویندوز.\</strong>   \<br>   طراحی‌شده برای سرعت، پایداری و تجربه‌ای روان در دانلود فایل‌ها. \</p>
 
-<p align="center">
-  <a href="README.md">🇬🇧 English</a> |
-  <a href="README.fa.md">🇮🇷 فارسی</a>
-</p>
+\<p align="center">   \<a href="README.md">🇬🇧 English\</a> |   \<a href="README.fa.md">🇮🇷 فارسی\</a> \</p>
 
-<p align="center">
-  <img src="https://img.shields.io/github/v/release/OWNER/REPO?style=for-the-badge&color=2563EB&label=Latest%20Release" alt="آخرین نسخه">
-  <img src="https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge" alt="ویندوز">
-  <img src="https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge" alt=".NET 8">
-  <img src="https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge" alt="مجوز MIT">
-</p>
+\<p align="center">   \<img src="[https://img.shields.io/github/v/release/OWNER/REPO?style=for-the-badge&color=2563EB&label=Latest%20Release](https://img.shields.io/github/v/release/OWNER/REPO?style=for-the-badge\&color=2563EB\&label=Latest%20Release)" alt="آخرین نسخه">   \<img src="[https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=for-the-badge)" alt="ویندوز">   \<img src="[https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge](https://img.shields.io/badge/.NET-8.0-512BD4?style=for-the-badge)" alt=".NET 8">   \<img src="[https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge](https://img.shields.io/badge/License-MIT-16A34A?style=for-the-badge)" alt="مجوز MIT"> \</p>
 
-<p align="center">
-  <a href="../../releases/latest">📥 دریافت آخرین نسخه</a>
-  &nbsp; • &nbsp;
-  <a href="../../issues">🐛 گزارش مشکل</a>
-  &nbsp; • &nbsp;
-  <a href="../../releases">📋 تاریخچه نسخه‌ها</a>
-</p>
+\<p align="center">
+&#x20; \<a href="../../releases/latest">📥 دریافت آخرین نسخه\</a>
+&#x20; \&nbsp; • \&nbsp;
+&#x20; \<a href="../../issues">🐛 گزارش مشکل\</a>
+&#x20; \&nbsp; • \&nbsp;
+&#x20; \<a href="../../releases">📋 تاریخچه نسخه‌ها\</a>
+\</p>
 
 ---
 
@@ -44,36 +32,29 @@
 
 ## 🖼️ تصاویر محیط برنامه
 
-<p align="center">
-  <strong>🏠 پنجره اصلی</strong>
-</p>
+\<p align="center">
+&#x20; \<strong>🏠 پنجره اصلی\</strong>
+\</p>
 
-<p align="center">
-  <img src="docs/screenshots/main-midnight.png" width="90%" alt="پنجره اصلی QDM">
-</p>
+\<p align="center">
+&#x20; \<img src="docs/screenshots/main-midnight.png" width="90%" alt="پنجره اصلی QDM">
+\</p>
 
-<p align="center">
-  <strong>⚡ نمایش روند دانلود</strong>
-</p>
+\<p align="center">
+&#x20; \<strong>⚡ نمایش روند دانلود\</strong>
+\</p>
 
-<p align="center">
-  <img src="docs/screenshots/progress.png" width="90%" alt="پنجره پیشرفت دانلود">
-</p>
+\<p align="center">
+&#x20; \<img src="docs/screenshots/progress.png" width="90%" alt="پنجره پیشرفت دانلود">
+\</p>
 
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <strong>➕ افزودن دانلود</strong>
-      <br><br>
-      <img src="docs/screenshots/add-url.png" width="100%" alt="افزودن دانلود">
-    </td>
-    <td width="50%" align="center">
-      <strong>🎨 پوسته‌ها و ظاهر برنامه</strong>
-      <br><br>
-      <img src="docs/screenshots/settings-themes.png" width="100%" alt="پوسته‌ها و تنظیمات ظاهری">
-    </td>
-  </tr>
-</table>
+\<p align="center">
+&#x20; \<strong>🕹️ نمایش کلاسیک روند دانلود\</strong>
+\</p>
+
+\<p align="center">   \<img src="docs/screenshots/progress-classic.png" width="90%" alt="نمای کلاسیک پنجره پیشرفت دانلود"> \</p>
+
+\<table>   \<tr>     \<td width="50%" align="center">       \<strong>➕ افزودن دانلود\</strong>       \<br>\<br>       \<img src="docs/screenshots/add-url.png" width="100%" alt="افزودن دانلود">     \</td>     \<td width="50%" align="center">       \<strong>🎨 پوسته‌ها و ظاهر برنامه\</strong>       \<br>\<br>       \<img src="docs/screenshots/settings-themes.png" width="100%" alt="پوسته‌ها و تنظیمات ظاهری">     \</td>   \</tr> \</table>
 
 ---
 
@@ -176,12 +157,12 @@
 
 ## 💻 حداقل سیستم موردنیاز
 
-| بخش | مشخصات |
-|:---|:---|
-| سیستم‌عامل | Windows 10 (نسخه 1809 به بعد) / Windows 11 |
-| معماری | x64 |
-| فریم‌ورک | .NET 8 |
-| Runtime | برای نسخه‌های رسمی و مستقل نیازی به نصب جداگانه نیست |
+| بخش              | مشخصات                                                       |
+| :--------------- | :----------------------------------------------------------- |
+| سیستم‌عامل       | Windows 10 (نسخه 1809 به بعد) / Windows 11                   |
+| معماری           | x64                                                          |
+| فریم‌ورک         | .NET 8                                                       |
+| Runtime          | برای نسخه‌های رسمی و مستقل نیازی به نصب جداگانه نیست         |
 | ابزارهای اختیاری | yt-dlp و FFmpeg (در صورت نیاز به‌صورت خودکار دریافت می‌شوند) |
 
 **برای کامپایل و ساخت برنامه از سورس کد به موارد زیر نیاز دارید:**
@@ -214,12 +195,12 @@ scoop install qdm/qdm
 
 ۳. مطابق توضیحات زیر آن را نصب یا اجرا کنید.
 
-| فایل | توضیحات |
-|:---|:---|
-| `QDM-Setup-x.y.z.exe` | نسخه نصبی استاندارد؛ به‌صورت اختصاصی برای کاربر نصب می‌شود و به دسترسی مدیر سیستم نیاز ندارد. |
-| `QDM-Portable-x.y.z.zip` | نسخه قابل‌حمل؛ فایل را از حالت فشرده خارج کرده و `QDM.exe` را اجرا کنید. تنظیمات در پوشه `Data` کنار فایل اجرایی ذخیره می‌شوند. |
-| `QDM-Browser-Extension-x.y.z.zip` | افزونه مرورگر برای Chrome، Edge و Firefox. |
-| `SHA256SUMS.txt` | شامل مقادیر هش SHA-256 برای بررسی صحت فایل‌های انتشار. |
+| فایل                              | توضیحات                                                                                                                         |
+| :-------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
+| `QDM-Setup-x.y.z.exe`             | نسخه نصبی استاندارد؛ به‌صورت اختصاصی برای کاربر نصب می‌شود و به دسترسی مدیر سیستم نیاز ندارد.                                   |
+| `QDM-Portable-x.y.z.zip`          | نسخه قابل‌حمل؛ فایل را از حالت فشرده خارج کرده و `QDM.exe` را اجرا کنید. تنظیمات در پوشه `Data` کنار فایل اجرایی ذخیره می‌شوند. |
+| `QDM-Browser-Extension-x.y.z.zip` | افزونه مرورگر برای Chrome، Edge و Firefox.                                                                                      |
+| `SHA256SUMS.txt`                  | شامل مقادیر هش SHA-256 برای بررسی صحت فایل‌های انتشار.                                                                          |
 
 > ⚠️ **نکته درباره هشدار امنیتی Windows SmartScreen**
 >
@@ -314,9 +295,9 @@ QDM/
 
 ## 💾 محل ذخیره اطلاعات و تنظیمات
 
-| نوع نصب | محل ذخیره اطلاعات |
-|:---|:---|
-| نسخه نصب‌شده | `%APPDATA%\QDM` |
+| نوع نصب       | محل ذخیره اطلاعات                   |
+| :------------ | :---------------------------------- |
+| نسخه نصب‌شده  | `%APPDATA%\QDM`                     |
 | نسخه قابل‌حمل | پوشه `Data\` در کنار فایل `QDM.exe` |
 
 نسخه قابل‌حمل تمام اطلاعات برنامه را در کنار فایل اجرایی ذخیره می‌کند؛ بنابراین انتقال برنامه یا تهیه نسخه پشتیبان از اطلاعات آن آسان‌تر خواهد بود.
@@ -345,7 +326,7 @@ QDM/
 
 ## 🙏 قدردانی و سپاسگزاری
 
-تشکر ویژه از پروژه **[AB Download Manager](https://abdownloadmanager.com/)** بابت الهام‌بخشی و حضور ارزشمند آن در جامعه نرم‌افزارهای متن‌باز مدیریت دانلود.
+تشکر ویژه از پروژه [**AB Download Manager**](https://abdownloadmanager.com/) بابت الهام‌بخشی و حضور ارزشمند آن در جامعه نرم‌افزارهای متن‌باز مدیریت دانلود.
 
 ما برای تلاش‌ها و زحمات توسعه‌دهندگان پروژه‌هایی که به بهبود تجربه مدیریت دانلود برای همه کاربران کمک می‌کنند، ارزش زیادی قائلیم.
 
@@ -367,26 +348,26 @@ QDM/
 
 مجوز اجزای شخص ثالث مورد استفاده در پروژه:
 
-| مؤلفه | مجوز |
-|:---|:---|
-| فونت Inter | SIL Open Font License 1.1 |
-| فونت Vazirmatn | SIL Open Font License 1.1 |
-| .NET Runtime | MIT |
-| yt-dlp | Unlicense |
-| FFmpeg | LGPL / GPL (بسته به پیکربندی نسخه ساخت) |
+| مؤلفه          | مجوز                                    |
+| :------------- | :-------------------------------------- |
+| فونت Inter     | SIL Open Font License 1.1               |
+| فونت Vazirmatn | SIL Open Font License 1.1               |
+| .NET Runtime   | MIT                                     |
+| yt-dlp         | Unlicense                               |
+| FFmpeg         | LGPL / GPL (بسته به پیکربندی نسخه ساخت) |
 
 ابزارهای `yt-dlp` و FFmpeg در صورت نیاز دریافت می‌شوند و همراه با QDM بسته‌بندی نشده‌اند.
 
 ---
 
-<p align="center">
-  <img src="src/QDM/Assets/qdm256.png" width="64" alt="QDM">
-  <br><br>
-  <strong>QDM — هوشمندانه‌تر دانلود کنید، سریع‌تر دریافت کنید.</strong>
-  <br>
-  ساخته‌شده با ❤️ برای ویندوز.
-  <br><br>
-  <a href="../../releases/latest">📥 دریافت QDM</a>
-  &nbsp; • &nbsp;
-  <a href="../../issues">💬 دریافت پشتیبانی</a>
-</p>
+\<p align="center">
+&#x20; \<img src="src/QDM/Assets/qdm256.png" width="64" alt="QDM">
+&#x20; \<br>\<br>
+&#x20; \<strong>QDM — هوشمندانه‌تر دانلود کنید، سریع‌تر دریافت کنید.\</strong>
+&#x20; \<br>
+&#x20; ساخته‌شده با ❤️ برای ویندوز.
+&#x20; \<br>\<br>
+&#x20; \<a href="../../releases/latest">📥 دریافت QDM\</a>
+&#x20; \&nbsp; • \&nbsp;
+&#x20; \<a href="../../issues">💬 دریافت پشتیبانی\</a>
+\</p>

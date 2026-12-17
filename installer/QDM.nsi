@@ -7,8 +7,13 @@ SetCompressorDictSize 64
 
 !define APPNAME "QDM"
 !define FULLNAME "QDM - Q Download Manager"
+; Version: build.ps1 passes -DVERSION=1.1.0 -DVERSION4=1.1.0.0 (from QDM.csproj or the Git tag).
+; These defaults only apply when makensis is run by hand.
 !ifndef VERSION
   !define VERSION "1.1.0"
+!endif
+!ifndef VERSION4
+  !define VERSION4 "${VERSION}.0"
 !endif
 !define PUBLISHER "Ebrahim Hamidi Mehr"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\QDM"
@@ -25,7 +30,8 @@ InstallDir "$LOCALAPPDATA\Programs\QDM"
 InstallDirRegKey HKCU "Software\QDM" "InstallDir"
 RequestExecutionLevel user
 BrandingText "QDM ${VERSION}"
-VIProductVersion "${VERSION}.0"
+VIProductVersion "${VERSION4}"
+VIFileVersion "${VERSION4}"
 VIAddVersionKey "ProductName" "${FULLNAME}"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"

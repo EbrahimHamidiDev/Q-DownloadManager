@@ -1,12 +1,12 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "QDM - Q Download Manager: fast multi-connection download manager with browser integration",
   "homepage": "https://github.com/OWNER/QDM",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/OWNER/QDM/releases/download/v1.0.0/QDM-Portable-1.0.0.zip",
-      "hash": "30d6f22080ff49b0e059a986109ad4d0253dca1d103175e0b2a0aea4dcb7da4f"
+      "url": "https://github.com/OWNER/QDM/releases/download/v1.1.0/QDM-Portable-1.1.0.zip",
+      "hash": "7883f9250faa50dd9c4a803c5719ab15e14e1bac307a442acfd8be4393626c4d"
     }
   },
   "extract_dir": "QDM-Portable",

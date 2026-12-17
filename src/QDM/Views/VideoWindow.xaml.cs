@@ -14,6 +14,7 @@ namespace QDM.Views
         private readonly DownloadItem _prefill;
         private VideoInfo _info;
         private CancellationTokenSource _cts;
+        private bool _triedStream;
 
         public static void Open(string url, BrowserRequest req, DownloadItem prefill = null)
         {
@@ -45,21 +46,21 @@ namespace QDM.Views
             ErrText.Text = ""; Busy.Visibility = Visibility.Visible; AnalyzeBtn.IsEnabled = false;
             try
             {
-                if (!VideoDownloader.HasYtDlp)
-                {
-                    BusyText.Text = Loc.T("InstallingYtDlp");
-                    await VideoDownloader.EnsureYtDlpAsync(new Progress<double>(p => BusyBar.Value = p), ct);
-                }
                 BusyBar.IsIndeterminate = true; BusyText.Text = Loc.T("Analyzing");
-                var tmp = new DownloadItem { Url = url, Referer = _req?.referer ?? _prefill?.Referer, Cookies = _req?.cookies ?? _prefill?.Cookies };
-                _info = await Task.Run(() => VideoDownloader.AnalyzeAsync(tmp, PlaylistCheck.IsChecked == true, ct));
+                var tmp = new DownloadItem { Url = url, Referer = _req?.referer ?? _prefill?.Referer, Cookies = _req?.cookies ?? _prefill?.Cookies, UserAgent = _req?.userAgent ?? _prefill?.UserAgent };
+                Action<string> status = t => Dispatcher.BeginInvoke(new Action(() => BusyText.Text = t));
+                bool pl = PlaylistCheck.IsChecked == true;
+                _info = await Task.Run(() => VideoDownloader.AnalyzeAsync(tmp, pl, ct, status));
                 if (ct.IsCancellationRequested) return;
                 if (_info.Error != null)
                 {
                     ErrText.Text = _info.Error;
                     // fall back to a direct media link captured by the browser extension
-                    if (_req != null && Util.IsUrl(_req.url) && _req.url != url)
+                    if (_req != null && Util.IsUrl(_req.url) && _req.url != url && _info.Problem is VideoText.Problem.Unsupported or VideoText.Problem.Other or VideoText.Problem.Unavailable)
                     {
+                        // a stream playlist (HLS/DASH) the browser saw: let the video engine read it directly
+                        if (System.Text.RegularExpressions.Regex.IsMatch(_req.url, @"\.(m3u8|mpd)(\?|$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase) && !_triedStream)
+                        { _triedStream = true; UrlBox.Text = _req.url; Dispatcher.BeginInvoke(new Action(() => Analyze_Click(null, null))); return; }
                         Close();
                         AddUrlWindow.Open(new DownloadItem { Url = _req.url, Referer = _req.referer ?? _req.pageUrl, Cookies = _req.cookies, FileName = string.IsNullOrEmpty(_req.title) ? null : Util.SanitizeFileName(_req.title) + ".mp4" });
                     }
@@ -97,15 +98,16 @@ namespace QDM.Views
             {
                 Kind = DownloadKind.Video,
                 Url = url,
-                FileName = Util.SanitizeFileName(title) + (f?.Id == "audio-mp3" ? ".mp3" : ".mp4"),
+                FileName = Util.SanitizeFileName(title) + (f?.Id == "audio-mp3" ? ".mp3" : f?.Id == "audio-m4a" ? ".m4a" : ".mp4"),
                 SaveFolder = FolderBox.Text.Trim(),
-                Category = f?.Id == "audio-mp3" ? "Music" : "Video",
+                Category = f?.Id?.StartsWith("audio-") == true ? "Music" : "Video",
                 VideoFormat = f?.Id,
                 TotalSize = f?.Size > 0 ? f.Size : -1,
                 QueueId = (QueueBox.SelectedItem as DownloadQueue)?.Id ?? "main",
                 Connections = ConnBox.SelectedItem is int c ? c : 8,
                 Referer = _req?.referer ?? _prefill?.Referer,
                 Cookies = _req?.cookies ?? _prefill?.Cookies,
+                UserAgent = _req?.userAgent ?? _prefill?.UserAgent,
                 Description = desc
             };
         }

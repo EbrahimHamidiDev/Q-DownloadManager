@@ -46,7 +46,7 @@ namespace QDM.Core
     }
 
     public enum DownloadStatus { Queued, Waiting, Connecting, Downloading, Paused, Completed, Error, Merging, Scanning, Retrying }
-    public enum DownloadKind { Http, Ftp, Video }
+    public enum DownloadKind { Http, Ftp, Video, Torrent }
 
     public class Segment
     {
@@ -115,6 +115,13 @@ namespace QDM.Core
             set { if (Set(ref _status, value)) { Raise(nameof(StatusText)); Raise(nameof(IsActive)); Raise(nameof(ProgressText)); Raise(nameof(SubText)); Raise(nameof(Progress)); Raise(nameof(ListStatus)); Raise(nameof(SpeedText)); Raise(nameof(EtaText)); } }
         }
         public string Error { get => _error; set { if (Set(ref _error, value)) Raise(nameof(StatusText)); } }
+        private string _detail;
+        /// <summary>What a download is doing right now while it has no progress yet (installing the video engine, reading the page, finding peers…).</summary>
+        [JsonIgnore] public string Detail { get => _detail; set { if (Set(ref _detail, value)) { Raise(nameof(StatusText)); Raise(nameof(ListStatus)); Raise(nameof(SubText)); } } }
+        /// <summary>Torrent: indexes of files the user chose not to download.</summary>
+        public List<int> SkippedFiles { get; set; } = new();
+        /// <summary>Torrent: seeders/peers connected right now.</summary>
+        [JsonIgnore] public string PeersText { get; set; }
 
         [JsonIgnore] public long Speed { get => _speed; set { if (Set(ref _speed, value)) Raise(nameof(SpeedText)); } }
         [JsonIgnore] public int ActiveConnections { get => _activeConnections; set => Set(ref _activeConnections, value); }
@@ -127,9 +134,10 @@ namespace QDM.Core
         [JsonIgnore] public string SpeedText => IsActive && Speed > 0 ? Util.FormatSize(Speed) + "/s" : "";
         [JsonIgnore] public string EtaText => IsActive && Eta.TotalSeconds > 0 ? Util.FormatTime(Eta) : "";
         [JsonIgnore] public string ProgressText => Status == DownloadStatus.Completed ? "100%" : (TotalSize > 0 ? $"{Progress:0.0}%" : (Downloaded > 0 ? Util.FormatSize(Downloaded) : ""));
-        [JsonIgnore] public string StatusText => Loc.Status(Status) + (Status == DownloadStatus.Error && !string.IsNullOrEmpty(Error) ? ": " + Error : "");
+        [JsonIgnore] public string StatusText => Loc.Status(Status) + (Status == DownloadStatus.Error && !string.IsNullOrEmpty(Error) ? ": " + Error
+            : (Status is DownloadStatus.Connecting or DownloadStatus.Merging or DownloadStatus.Retrying) && !string.IsNullOrEmpty(Detail) ? " — " + Detail : "");
         [JsonIgnore] public object Tag { get; set; }
-        [JsonIgnore] public string Icon => Kind == DownloadKind.Video ? "\uE714" : Category switch
+        [JsonIgnore] public string Icon => Kind == DownloadKind.Torrent ? "\uE896" : Kind == DownloadKind.Video ? "\uE714" : Category switch
         {
             "Video" => "\uE714", "Music" => "\uE8D6", "Documents" => "\uE8A5", "Compressed" => "\uF012",
             "Programs" => "\uE7B8", "Images" => "\uEB9F", _ => "\uE7C3"
@@ -141,6 +149,7 @@ namespace QDM.Core
             DownloadStatus.Completed => Loc.T("st_Completed"),
             DownloadStatus.Downloading => ProgressText,
             DownloadStatus.Error => Loc.T("st_Error"),
+            DownloadStatus.Connecting or DownloadStatus.Merging when !string.IsNullOrEmpty(Detail) => Detail,
             _ => Progress > 0 ? $"{Loc.Status(Status)}  {Progress:0.0}%" : Loc.Status(Status)
         };
         [JsonIgnore] public string LastTryText => (Status == DownloadStatus.Completed && CompletedAt.HasValue ? CompletedAt.Value : (LastTry == default ? Added : LastTry)).ToString("yyyy/MM/dd HH:mm");
@@ -150,6 +159,7 @@ namespace QDM.Core
             DownloadStatus.Downloading or DownloadStatus.Retrying => $"{Util.FormatSize(Downloaded)} / {SizeText}" + (ActiveConnections > 0 ? $"  •  {ActiveConnections}×" : ""),
             DownloadStatus.Completed => (CompletedAt?.ToString("yyyy/MM/dd HH:mm") ?? "") + (string.IsNullOrEmpty(ScanResult) ? "" : "  •  " + ScanResult),
             DownloadStatus.Error => Error ?? "",
+            DownloadStatus.Connecting or DownloadStatus.Merging when !string.IsNullOrEmpty(Detail) => Detail,
             _ => TryHost()
         };
         string TryHost() { try { return new Uri(Url).Host; } catch { return ""; } }
@@ -304,6 +314,21 @@ namespace QDM.Core
         public DateTime LastUpdateCheck { get; set; }
         public string YtDlpPath { get; set; } = "";
         public string FfmpegPath { get; set; } = "";
+        public string DenoPath { get; set; } = "";
+        /// <summary>Last automatic "yt-dlp -U". Sites like YouTube change often, so the engine updates itself every few days.</summary>
+        public DateTime LastYtDlpUpdate { get; set; }
+        /// <summary>IPv6 often breaks or hangs behind VPNs; video downloads use IPv4 by default.</summary>
+        public bool VideoForceIPv4 { get; set; } = true;
+        /// <summary>When Windows has no proxy set, let the video engine use a VPN client's local proxy port (v2rayN, Nekoray, Clash…).</summary>
+        public bool AutoVpnProxy { get; set; } = true;
+        /// <summary>Read site cookies (YouTube, Instagram logins) from this browser: "" (off), firefox, chrome, edge, brave, opera, vivaldi.</summary>
+        public string VideoCookiesBrowser { get; set; } = "";
+        // torrent
+        public int TorrentPort { get; set; } = 0;           // 0 = random free port
+        public bool TorrentSeed { get; set; } = false;      // keep seeding after finish
+        public int TorrentUploadLimitKB { get; set; } = 0;  // 0 = unlimited
+        public bool TorrentDht { get; set; } = true;
+        public bool TorrentEncryption { get; set; } = true;
         public string PreferredVideoQuality { get; set; } = "best";
         public bool ShowVideoButton { get; set; } = true;
         public string DuplicateAction { get; set; } = "rename"; // rename|overwrite|ask

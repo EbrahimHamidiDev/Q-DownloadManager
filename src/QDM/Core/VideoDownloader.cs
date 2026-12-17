@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -24,96 +25,273 @@ namespace QDM.Core
     public class VideoInfo
     {
         public string Title, Thumbnail, Extractor, WebpageUrl, Error;
+        public VideoText.Problem Problem;
         public double Duration;
         public bool IsPlaylist;
         public int Entries;
         public List<VideoFormat> Formats = new();
     }
 
-    /// <summary>Video downloads from YouTube and 1000+ sites via the yt-dlp engine (auto-installed).</summary>
+    /// <summary>
+    /// Video downloads from YouTube, Instagram, TikTok, X and 1800+ sites via yt-dlp.
+    /// The engine (yt-dlp), its JavaScript runtime (Deno, needed by YouTube) and FFmpeg are installed on first use,
+    /// with visible progress, through the same proxy / VPN the downloads use.
+    /// </summary>
     public class VideoDownloader : IDownloader
     {
         const string YtDlpUrl = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe";
         const string FfmpegUrl = "https://github.com/yt-dlp/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip";
+        const string DenoUrl = "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip";
 
-        public static string YtDlp => !string.IsNullOrEmpty(App.Settings.YtDlpPath) && File.Exists(App.Settings.YtDlpPath) ? App.Settings.YtDlpPath : Path.Combine(Util.ToolsDir, "yt-dlp.exe");
-        public static string Ffmpeg => !string.IsNullOrEmpty(App.Settings.FfmpegPath) && File.Exists(App.Settings.FfmpegPath) ? App.Settings.FfmpegPath : Path.Combine(Util.ToolsDir, "ffmpeg.exe");
+        static string Pick(string custom, string name) => !string.IsNullOrEmpty(custom) && File.Exists(custom) ? custom : Path.Combine(Util.ToolsDir, name);
+        public static string YtDlp => Pick(App.Settings.YtDlpPath, "yt-dlp.exe");
+        public static string Ffmpeg => Pick(App.Settings.FfmpegPath, "ffmpeg.exe");
+        public static string Deno => Pick(App.Settings.DenoPath, "deno.exe");
         public static bool HasYtDlp => File.Exists(YtDlp);
         public static bool HasFfmpeg => File.Exists(Ffmpeg);
+        public static bool HasDeno => File.Exists(Deno);
 
+        static readonly SemaphoreSlim ToolLock = new(1, 1);
+
+        // ------------------------------------------------------------------ tools
         public static async Task EnsureYtDlpAsync(IProgress<double> progress, CancellationToken ct, bool force = false)
         {
             if (HasYtDlp && !force) return;
-            await DownloadToolAsync(YtDlpUrl, Path.Combine(Util.ToolsDir, "yt-dlp.exe"), progress, ct);
+            await ToolLock.WaitAsync(ct);
+            try
+            {
+                if (HasYtDlp && !force) return;
+                await DownloadToolAsync(YtDlpUrl, Path.Combine(Util.ToolsDir, "yt-dlp.exe"), progress, ct);
+                App.Settings.LastYtDlpUpdate = DateTime.Now;
+            }
+            finally { ToolLock.Release(); }
         }
 
         public static async Task EnsureFfmpegAsync(IProgress<double> progress, CancellationToken ct, bool force = false)
         {
             if (HasFfmpeg && !force) return;
-            var zip = Path.Combine(Util.TempDir, "ffmpeg.zip");
-            await DownloadToolAsync(FfmpegUrl, zip, progress, ct);
-            using (var z = ZipFile.OpenRead(zip))
+            await ToolLock.WaitAsync(ct);
+            try
             {
-                foreach (var e in z.Entries.Where(e => e.Name is "ffmpeg.exe" or "ffprobe.exe"))
-                    e.ExtractToFile(Path.Combine(Util.ToolsDir, e.Name), true);
+                if (HasFfmpeg && !force) return;
+                var zip = Path.Combine(Util.TempDir, "ffmpeg.zip");
+                await DownloadToolAsync(FfmpegUrl, zip, progress, ct);
+                using (var z = ZipFile.OpenRead(zip))
+                    foreach (var e in z.Entries.Where(e => e.Name is "ffmpeg.exe" or "ffprobe.exe"))
+                        e.ExtractToFile(Path.Combine(Util.ToolsDir, e.Name), true);
+                try { File.Delete(zip); } catch { }
             }
-            try { File.Delete(zip); } catch { }
+            finally { ToolLock.Release(); }
         }
 
-        static async Task DownloadToolAsync(string url, string dest, IProgress<double> progress, CancellationToken ct)
+        /// <summary>YouTube makes yt-dlp solve JavaScript challenges; without a runtime only a few low formats (or none) come back.</summary>
+        public static async Task EnsureDenoAsync(IProgress<double> progress, CancellationToken ct, bool force = false)
         {
-            var client = Net.Client(App.Settings);
-            using var resp = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
-            resp.EnsureSuccessStatusCode();
-            long total = resp.Content.Headers.ContentLength ?? -1, got = 0;
-            var tmp = dest + ".tmp";
-            await using (var src = await resp.Content.ReadAsStreamAsync(ct))
-            await using (var dst = File.Create(tmp))
+            if (HasDeno && !force) return;
+            await ToolLock.WaitAsync(ct);
+            try
             {
-                var buf = new byte[81920]; int n;
-                while ((n = await src.ReadAsync(buf, ct)) > 0)
-                {
-                    await dst.WriteAsync(buf.AsMemory(0, n), ct);
-                    got += n;
-                    if (total > 0) progress?.Report(got * 100.0 / total);
-                }
+                if (HasDeno && !force) return;
+                var zip = Path.Combine(Util.TempDir, "deno.zip");
+                await DownloadToolAsync(DenoUrl, zip, progress, ct);
+                using (var z = ZipFile.OpenRead(zip))
+                    foreach (var e in z.Entries.Where(e => e.Name == "deno.exe"))
+                        e.ExtractToFile(Path.Combine(Util.ToolsDir, e.Name), true);
+                try { File.Delete(zip); } catch { }
             }
-            File.Move(tmp, dest, true);
+            finally { ToolLock.Release(); }
         }
 
-        static void CommonArgs(List<string> a, DownloadItem item)
+        static HttpClient ToolClient(string url)
         {
             var s = App.Settings;
-            a.Add("--no-colors"); a.Add("--encoding"); a.Add("utf-8");
-            var proxy = Net.ProxyForTools(s);
+            // System proxy mode with no Windows proxy: try the VPN client's local port so GitHub downloads also work behind filters
+            if (s.ProxyMode == ProxyMode.System)
+            {
+                var px = ProxyResolver.ForTool(s, url, true);
+                if (px != null)
+                    return new HttpClient(new SocketsHttpHandler { Proxy = new WebProxy(new Uri(px)), UseProxy = true, AllowAutoRedirect = true, ConnectTimeout = TimeSpan.FromSeconds(20) }, true) { Timeout = Timeout.InfiniteTimeSpan };
+            }
+            return Net.Client(s);
+        }
+
+        /// <summary>Downloads a tool with progress, resume and three attempts.</summary>
+        static async Task DownloadToolAsync(string url, string dest, IProgress<double> progress, CancellationToken ct)
+        {
+            var client = ToolClient(url);
+            var tmp = dest + ".part";
+            Exception last = null;
+            for (int attempt = 1; attempt <= 3; attempt++)
+            {
+                try
+                {
+                    long have = File.Exists(tmp) ? new FileInfo(tmp).Length : 0;
+                    using var req = new HttpRequestMessage(HttpMethod.Get, url);
+                    req.Headers.TryAddWithoutValidation("User-Agent", "QDM");
+                    if (have > 0) req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(have, null);
+                    using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    cts.CancelAfter(TimeSpan.FromSeconds(45)); // headers must arrive in time; reset below once data flows
+                    using var resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cts.Token);
+                    if (have > 0 && resp.StatusCode != HttpStatusCode.PartialContent) have = 0;
+                    resp.EnsureSuccessStatusCode();
+                    long total = (resp.Content.Headers.ContentLength ?? -1) + (have > 0 ? have : 0), got = have;
+                    await using (var src = await resp.Content.ReadAsStreamAsync(ct))
+                    await using (var dst = new FileStream(tmp, have > 0 ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16, true))
+                    {
+                        var buf = new byte[1 << 16]; int n;
+                        while (true)
+                        {
+                            cts.CancelAfter(TimeSpan.FromSeconds(60)); // stalled for a minute = retry
+                            n = await src.ReadAsync(buf, cts.Token);
+                            if (n <= 0) break;
+                            await dst.WriteAsync(buf.AsMemory(0, n), ct);
+                            got += n;
+                            if (total > 0) progress?.Report(got * 100.0 / total);
+                        }
+                    }
+                    if (total > 0 && got < total) throw new IOException("incomplete download");
+                    File.Move(tmp, dest, true);
+                    return;
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                catch (Exception ex)
+                {
+                    last = ex;
+                    Log.Warn($"Tool download attempt {attempt} failed ({Path.GetFileName(dest)}): {ex.Message}");
+                    await Task.Delay(1500 * attempt, ct);
+                }
+            }
+            throw new Exception(Loc.F("vs_ToolFailed", Path.GetFileNameWithoutExtension(dest)) + " " + (last?.InnerException?.Message ?? last?.Message));
+        }
+
+        /// <summary>Sites change often; keep our own copy of yt-dlp current (every 3 days, or right away after an "outdated" failure).</summary>
+        public static async Task<bool> SelfUpdateAsync(CancellationToken ct, bool force)
+        {
+            if (!HasYtDlp || !string.IsNullOrEmpty(App.Settings.YtDlpPath)) return false; // user-managed copy
+            if (!force && DateTime.Now - App.Settings.LastYtDlpUpdate < TimeSpan.FromDays(3)) return false;
+            await ToolLock.WaitAsync(ct);
+            try
+            {
+                if (!force && DateTime.Now - App.Settings.LastYtDlpUpdate < TimeSpan.FromDays(3)) return false;
+                App.Settings.LastYtDlpUpdate = DateTime.Now;
+                var a = new List<string> { "-U" };
+                var px = ProxyResolver.ForTool(App.Settings, YtDlpUrl, true);
+                if (px != null) { a.Add("--proxy"); a.Add(px); }
+                using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                cts.CancelAfter(TimeSpan.FromSeconds(90));
+                var (code, o, e) = await RunCaptureAsync(a, cts.Token, null);
+                Log.Info("yt-dlp update: " + (o + e).Trim().Split('\n').LastOrDefault());
+                return code == 0 && (o + e).Contains("Updated yt-dlp");
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch (Exception ex) { Log.Warn("yt-dlp update failed: " + ex.Message); return false; }
+            finally { ToolLock.Release(); }
+        }
+
+        /// <summary>Installs whatever this address needs, telling the user what is happening through <paramref name="status"/>.</summary>
+        public static async Task PrepareAsync(string url, bool needFfmpeg, Action<string> status, CancellationToken ct)
+        {
+            if (!HasYtDlp)
+                await EnsureYtDlpAsync(new Progress<double>(p => status?.Invoke(Loc.F("vs_InstallEngine", (int)p))), ct);
+            else
+            {
+                status?.Invoke(Loc.T("vs_UpdatingEngine"));
+                await SelfUpdateAsync(ct, false);
+            }
+            if (VideoText.IsYouTube(url) && !HasDeno)
+            {
+                try { await EnsureDenoAsync(new Progress<double>(p => status?.Invoke(Loc.F("vs_InstallJs", (int)p))), ct); }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex) { Log.Warn("Deno install failed, YouTube may offer fewer formats: " + ex.Message); }
+            }
+            if (needFfmpeg && !HasFfmpeg)
+            {
+                try { await EnsureFfmpegAsync(new Progress<double>(p => status?.Invoke(Loc.F("vs_InstallFfmpeg", (int)p))), ct); }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex) { Log.Warn("FFmpeg install failed, using single-file formats: " + ex.Message); }
+            }
+        }
+
+        // ------------------------------------------------------------------ arguments
+        /// <summary>Options shared by analysis and download. Returns the cookie file to delete afterwards (or null).</summary>
+        static string CommonArgs(List<string> a, DownloadItem item, string url)
+        {
+            var s = App.Settings;
+            a.AddRange(new[] { "--no-colors", "--encoding", "utf-8", "--socket-timeout", "20", "--extractor-retries", "3", "--no-check-formats" });
+            if (s.VideoForceIPv4) a.Add("--force-ipv4");
+            var proxy = ProxyResolver.ForTool(s, url, true);
             if (proxy != null) { a.Add("--proxy"); a.Add(proxy); }
+            if (HasDeno) { a.Add("--js-runtimes"); a.Add("deno:" + Deno); }
+            string cookieFile = null;
             if (item != null)
             {
                 if (!string.IsNullOrEmpty(item.Referer)) { a.Add("--referer"); a.Add(item.Referer); }
-                if (!string.IsNullOrEmpty(item.Cookies)) { a.Add("--add-header"); a.Add("Cookie:" + item.Cookies); }
                 if (!string.IsNullOrEmpty(item.UserAgent)) { a.Add("--user-agent"); a.Add(item.UserAgent); }
                 if (!string.IsNullOrEmpty(item.Username)) { a.Add("-u"); a.Add(item.Username); a.Add("-p"); a.Add(item.Password ?? ""); }
+                var txt = VideoText.NetscapeFromHeader(item.Cookies, url);
+                if (txt != null)
+                {
+                    cookieFile = Path.Combine(Util.TempDir, "ck_" + Guid.NewGuid().ToString("N") + ".txt");
+                    File.WriteAllText(cookieFile, txt);
+                    a.Add("--cookies"); a.Add(cookieFile);
+                }
             }
+            if (cookieFile == null && !string.IsNullOrEmpty(s.VideoCookiesBrowser)) { a.Add("--cookies-from-browser"); a.Add(s.VideoCookiesBrowser); }
             if (HasFfmpeg) { a.Add("--ffmpeg-location"); a.Add(Ffmpeg); }
+            return cookieFile;
         }
 
-        public static async Task<VideoInfo> AnalyzeAsync(DownloadItem item, bool playlist, CancellationToken ct)
+        static void DeleteQuietly(string f) { if (f != null) try { File.Delete(f); } catch { } }
+
+        // ------------------------------------------------------------------ analysis
+        public static async Task<VideoInfo> AnalyzeAsync(DownloadItem item, bool playlist, CancellationToken ct, Action<string> status = null)
         {
             var info = new VideoInfo();
-            var a = new List<string> { "-J", "--no-warnings" };
-            if (!playlist) a.Add("--no-playlist"); else a.Add("--flat-playlist");
-            CommonArgs(a, item);
-            a.Add(item.Url);
-            var (code, stdout, stderr) = await RunCaptureAsync(a, ct);
-            if (code != 0 || string.IsNullOrWhiteSpace(stdout))
+            await PrepareAsync(item.Url, false, status, ct);
+            for (int attempt = 0; attempt < 2; attempt++)
             {
-                info.Error = stderr.Split('\n').LastOrDefault(l => l.Contains("ERROR"))?.Trim() ?? stderr.Trim();
+                status?.Invoke(Loc.T("Analyzing"));
+                var a = new List<string> { "-J", "--no-warnings" };
+                a.Add(playlist ? "--flat-playlist" : "--no-playlist");
+                var ck = CommonArgs(a, item, item.Url);
+                a.Add("--"); a.Add(item.Url);
+                int code; string stdout, stderr;
+                try
+                {
+                    using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                    cts.CancelAfter(TimeSpan.FromSeconds(120));
+                    (code, stdout, stderr) = await RunCaptureAsync(a, cts.Token, item.Url);
+                    if (cts.IsCancellationRequested && !ct.IsCancellationRequested) { code = -1; stderr = "ERROR: timed out"; }
+                }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested) { code = -1; stdout = ""; stderr = "ERROR: timed out"; }
+                finally { DeleteQuietly(ck); }
+                ct.ThrowIfCancellationRequested();
+                if (code == 0 && !string.IsNullOrWhiteSpace(stdout))
+                {
+                    try { Fill(info, stdout, item.Url); return info; }
+                    catch (Exception ex) { stderr = "ERROR: " + ex.Message; }
+                }
+                var err = VideoText.LastError(stderr);
+                var prob = VideoText.Classify(err);
+                Log.Warn($"Video analysis failed ({prob}): {err}");
+                if (attempt == 0 && prob == VideoText.Problem.Outdated)
+                {
+                    status?.Invoke(Loc.T("vs_UpdatingEngine"));
+                    if (await SelfUpdateAsync(ct, true)) continue;
+                }
+                info.Problem = prob;
+                info.Error = Explain(prob, err, item);
                 return info;
             }
-            using var doc = JsonDocument.Parse(stdout);
+            return info;
+        }
+
+        static void Fill(VideoInfo info, string json, string url)
+        {
+            using var doc = JsonDocument.Parse(json);
             var r = doc.RootElement;
             info.Title = Str(r, "title"); info.Thumbnail = Str(r, "thumbnail"); info.Extractor = Str(r, "extractor_key");
-            info.WebpageUrl = Str(r, "webpage_url") ?? item.Url;
+            info.WebpageUrl = Str(r, "webpage_url") ?? url;
             if (r.TryGetProperty("duration", out var d) && d.ValueKind == JsonValueKind.Number) info.Duration = d.GetDouble();
             if (Str(r, "_type") == "playlist")
             {
@@ -123,110 +301,185 @@ namespace QDM.Core
             info.Formats.Add(new VideoFormat { Id = "bv*+ba/b", Label = Loc.T("BestQuality") });
             if (r.TryGetProperty("formats", out var fmts) && fmts.ValueKind == JsonValueKind.Array)
             {
-                var heights = new SortedSet<int>(Comparer<int>.Create((x, y) => y.CompareTo(x)));
-                long durSize(JsonElement f) => f.TryGetProperty("filesize", out var fs) && fs.ValueKind == JsonValueKind.Number ? fs.GetInt64()
-                    : f.TryGetProperty("filesize_approx", out var fa) && fa.ValueKind == JsonValueKind.Number ? fa.GetInt64() : 0;
                 var list = fmts.EnumerateArray().ToList();
-                foreach (var f in list)
-                    if (f.TryGetProperty("height", out var h) && h.ValueKind == JsonValueKind.Number && Str(f, "vcodec") != "none") heights.Add(h.GetInt32());
-                foreach (var h in heights)
+                long size(JsonElement f) => f.TryGetProperty("filesize", out var fs) && fs.ValueKind == JsonValueKind.Number ? fs.GetInt64()
+                    : f.TryGetProperty("filesize_approx", out var fa) && fa.ValueKind == JsonValueKind.Number ? fa.GetInt64() : 0;
+                int height(JsonElement f) => f.TryGetProperty("height", out var h) && h.ValueKind == JsonValueKind.Number ? h.GetInt32() : 0;
+                bool isVideo(JsonElement f) => Str(f, "vcodec") is string vc && vc != "none";
+                long bestAudio = list.Where(f => !isVideo(f) && Str(f, "acodec") is string ac && ac != "none").Select(size).DefaultIfEmpty(0).Max();
+                foreach (var h in list.Where(isVideo).Select(height).Where(h => h > 0).Distinct().OrderByDescending(x => x))
                 {
-                    long size = list.Where(f => f.TryGetProperty("height", out var hh) && hh.ValueKind == JsonValueKind.Number && hh.GetInt32() == h).Select(durSize).DefaultIfEmpty(0).Max();
-                    var label = h >= 2160 ? $"4K ({h}p)" : h >= 1440 ? $"2K ({h}p)" : $"{h}p";
-                    info.Formats.Add(new VideoFormat { Id = $"bv*[height<={h}]+ba/b[height<={h}]", Label = label + (size > 0 ? "  ~" + Util.FormatSize(size) : ""), Size = size });
+                    var vs = list.Where(f => isVideo(f) && height(f) == h).Select(size).DefaultIfEmpty(0).Max();
+                    var total = vs > 0 ? vs + bestAudio : 0;
+                    var label = h >= 4320 ? $"8K ({h}p)" : h >= 2160 ? $"4K ({h}p)" : h >= 1440 ? $"2K ({h}p)" : $"{h}p";
+                    info.Formats.Add(new VideoFormat { Id = $"bv*[height<={h}]+ba/b[height<={h}]", Label = label + (total > 0 ? "  ~" + Util.FormatSize(total) : ""), Size = total });
                 }
             }
             info.Formats.Add(new VideoFormat { Id = "audio-mp3", Label = Loc.T("AudioOnly") });
-            return info;
+            info.Formats.Add(new VideoFormat { Id = "audio-m4a", Label = Loc.T("AudioOriginal") });
+        }
+
+        /// <summary>Plain-language reason, with what to do about it.</summary>
+        public static string Explain(VideoText.Problem p, string raw, DownloadItem item)
+        {
+            bool vpn = ProxyResolver.ForTool(App.Settings, item?.Url ?? "https://www.youtube.com", true) != null;
+            // through a proxy, "connection refused" means the VPN app's port is closed, not the site
+            if (vpn && p == VideoText.Problem.Network && (raw ?? "").Contains("refused", StringComparison.OrdinalIgnoreCase)) p = VideoText.Problem.Proxy;
+            return p switch
+            {
+                VideoText.Problem.LoginOrBot => string.IsNullOrEmpty(item?.Cookies) && string.IsNullOrEmpty(App.Settings.VideoCookiesBrowser)
+                    ? Loc.T(vpn ? "ve_BotVpn" : "ve_Login") : Loc.T("ve_LoginCookies"),
+                VideoText.Problem.Private => Loc.T("ve_Private"),
+                VideoText.Problem.Geo => Loc.T("ve_Geo"),
+                VideoText.Problem.Drm => Loc.T("ve_Drm"),
+                VideoText.Problem.Unsupported => Loc.T("ve_Unsupported"),
+                VideoText.Problem.RateLimit => Loc.T("ve_RateLimit"),
+                VideoText.Problem.Proxy => Loc.T("ve_Proxy"),
+                VideoText.Problem.Network => Loc.T(vpn ? "ve_NetworkVpn" : "ve_Network"),
+                VideoText.Problem.Unavailable => Loc.T("ve_Unavailable"),
+                VideoText.Problem.Live => Loc.T("ve_Live"),
+                VideoText.Problem.Outdated => Loc.T("ve_Outdated"),
+                VideoText.Problem.Ffmpeg => Loc.T("ve_Ffmpeg"),
+                _ => string.IsNullOrWhiteSpace(raw) ? Loc.T("ve_Unknown") : raw
+            };
         }
 
         static string Str(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
-        static async Task<(int, string, string)> RunCaptureAsync(List<string> args, CancellationToken ct)
+        static ProcessStartInfo Psi(List<string> args, string url)
         {
-            var psi = new ProcessStartInfo(YtDlp) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };
+            var psi = new ProcessStartInfo(YtDlp)
+            {
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true,
+                StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8, WorkingDirectory = Util.ToolsDir
+            };
             foreach (var a in args) psi.ArgumentList.Add(a);
-            using var p = Process.Start(psi);
+            psi.Environment["PYTHONIOENCODING"] = "utf-8";
+            // FFmpeg and Deno read these when yt-dlp hands work to them (HLS streams, npm)
+            var px = url == null ? null : ProxyResolver.ForTool(App.Settings, url, true);
+            if (px != null && px.StartsWith("http")) { psi.Environment["HTTP_PROXY"] = px; psi.Environment["HTTPS_PROXY"] = px; }
+            return psi;
+        }
+
+        static async Task<(int, string, string)> RunCaptureAsync(List<string> args, CancellationToken ct, string url)
+        {
+            using var p = Process.Start(Psi(args, url));
+            try { p.StandardInput.Close(); } catch { }
             using var reg = ct.Register(() => { try { p.Kill(true); } catch { } });
             var o = p.StandardOutput.ReadToEndAsync();
             var e = p.StandardError.ReadToEndAsync();
-            await p.WaitForExitAsync(ct);
+            await p.WaitForExitAsync(CancellationToken.None);
+            ct.ThrowIfCancellationRequested();
             return (p.ExitCode, await o, await e);
         }
 
+        // ------------------------------------------------------------------ download
         public async Task RunAsync(DownloadItem item, CancellationToken ct)
         {
             item.Status = DownloadStatus.Connecting;
-            await EnsureYtDlpAsync(null, ct);
-            if (!HasFfmpeg) { try { await EnsureFfmpegAsync(null, ct); } catch (OperationCanceledException) { throw; } catch { } }
-            Directory.CreateDirectory(item.SaveFolder);
-            var a = new List<string> { "--newline", "--continue", "--no-mtime", "--windows-filenames",
-                "--progress-template", "download:QDMP %(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s|%(info.title)s",
-                "--print", "after_move:QDMF %(filepath)s",
-                "-N", Math.Clamp(item.EffectiveConnections, 1, 16).ToString(CultureInfo.InvariantCulture),
-                "-P", item.SaveFolder, "-P", "temp:" + Util.TempDir };
             var fmt = string.IsNullOrEmpty(item.VideoFormat) ? "bv*+ba/b" : item.VideoFormat;
-            bool playlist = item.Description?.Contains("[playlist]") == true;
-            if (!playlist) a.Add("--no-playlist");
-            if (fmt == "audio-mp3")
+            bool audio = fmt.StartsWith("audio-");
+            try
             {
-                a.AddRange(new[] { "-f", "ba/b", "-x", "--audio-format", "mp3", "--audio-quality", "0" });
-            }
-            else
-            {
-                if (HasFfmpeg) a.AddRange(new[] { "-f", fmt, "--merge-output-format", "mp4" });
-                else
+                await PrepareAsync(item.Url, fmt != "audio-m4a", s => item.Detail = s, ct);
+                Directory.CreateDirectory(item.SaveFolder);
+                for (int attempt = 0; ; attempt++)
                 {
-                    // without ffmpeg we can only take pre-merged (progressive) streams
-                    var m = System.Text.RegularExpressions.Regex.Match(fmt, @"height<=(\d+)");
-                    a.AddRange(new[] { "-f", m.Success ? $"b[height<={m.Groups[1].Value}]/b" : "b" });
+                    item.Detail = Loc.T("vs_Reading");
+                    var (code, err) = await RunOnceAsync(item, fmt, ct);
+                    if (code == 0) return;
+                    var msg = VideoText.LastError(err);
+                    var prob = VideoText.Classify(msg);
+                    Log.Warn($"Video download failed ({prob}): {msg}");
+                    if (attempt == 0 && prob == VideoText.Problem.Outdated)
+                    {
+                        item.Detail = Loc.T("vs_UpdatingEngine");
+                        if (await SelfUpdateAsync(ct, true)) continue;
+                    }
+                    if (attempt < 2 && prob == VideoText.Problem.Network) { item.Status = DownloadStatus.Retrying; await Task.Delay(3000 * (attempt + 1), ct); item.Status = DownloadStatus.Connecting; continue; }
+                    throw new VideoException(Explain(prob, msg, item));
                 }
             }
-            if (item.Description?.Contains("[subs]") == true) a.AddRange(new[] { "--write-subs", "--sub-langs", "fa,en.*", "--embed-subs" });
-            if (playlist) a.AddRange(new[] { "-o", "%(playlist_title|Playlist)s/%(playlist_index)03d - %(title)s.%(ext)s" });
-            else a.AddRange(new[] { "-o", "%(title).180B.%(ext)s" });
+            finally { item.Detail = null; item.ActiveConnections = 0; }
+        }
+
+        async Task<(int code, string err)> RunOnceAsync(DownloadItem item, string fmt, CancellationToken ct)
+        {
+            var a = new List<string> { "--newline", "--continue", "--no-mtime", "--windows-filenames",
+                "--print", "after_move:QDMF %(filepath)s", "--no-quiet", "--progress",
+                "--progress-template", "download:QDMP %(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s|%(info.title)s",
+                "-N", Math.Clamp(item.EffectiveConnections, 1, 16).ToString(CultureInfo.InvariantCulture),
+                "-P", item.SaveFolder, "-P", "temp:" + Util.TempDir };
+            bool playlist = item.Description?.Contains("[playlist]") == true;
+            a.Add(playlist ? "--yes-playlist" : "--no-playlist");
+            if (fmt == "audio-mp3")
+                a.AddRange(HasFfmpeg ? new[] { "-f", "ba/b", "-x", "--audio-format", "mp3", "--audio-quality", "0" } : new[] { "-f", "ba[ext=m4a]/ba/b" });
+            else if (fmt == "audio-m4a")
+                a.AddRange(new[] { "-f", "ba[ext=m4a]/ba/b" });
+            else if (HasFfmpeg)
+                a.AddRange(new[] { "-f", fmt, "-S", "res,ext:mp4:m4a", "--merge-output-format", "mp4" });
+            else
+            {
+                // without FFmpeg only single-file (already merged) streams can be saved
+                var m = System.Text.RegularExpressions.Regex.Match(fmt, @"height<=(\d+)");
+                a.AddRange(new[] { "-f", m.Success ? $"b[height<={m.Groups[1].Value}]/b" : "b" });
+            }
+            if (item.Description?.Contains("[subs]") == true && HasFfmpeg) a.AddRange(new[] { "--write-subs", "--sub-langs", "fa,en.*,-live_chat", "--embed-subs" });
+            a.AddRange(new[] { "-o", playlist ? "%(playlist_title|Playlist).120B/%(playlist_index)03d - %(title).150B.%(ext)s" : "%(title).180B [%(id)s].%(ext)s" });
             long lim = item.SpeedLimit > 0 ? item.SpeedLimit : (App.Settings.SpeedLimitEnabled ? App.Settings.GlobalSpeedLimit * 1024 : 0);
             if (lim > 0) a.AddRange(new[] { "-r", lim.ToString(CultureInfo.InvariantCulture) });
-            a.AddRange(new[] { "--retries", App.Settings.RetryCount.ToString(), "--fragment-retries", App.Settings.RetryCount.ToString() });
-            CommonArgs(a, item);
-            a.Add(item.Url);
+            var r = Math.Clamp(App.Settings.RetryCount, 3, 50).ToString();
+            a.AddRange(new[] { "--retries", r, "--fragment-retries", r, "--retry-sleep", "linear=1::2" });
+            var ck = CommonArgs(a, item, item.Url);
+            a.Add("--"); a.Add(item.Url);
 
-            var psi = new ProcessStartInfo(YtDlp) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };
-            foreach (var x in a) psi.ArgumentList.Add(x);
-            using var p = new Process { StartInfo = psi };
+            using var p = new Process { StartInfo = Psi(a, item.Url) };
             var err = new StringBuilder();
             string finalPath = null;
-            long lastBytes = 0;
+            long lastBytes = 0, doneBefore = 0, lastTotal = 0;
             p.OutputDataReceived += (_, e) =>
             {
                 var l = e.Data; if (l == null) return;
                 if (l.StartsWith("QDMP "))
                 {
-                    var parts = l.Substring(5).Split('|');
-                    long dl = L(parts, 0), tot = L(parts, 1); if (tot <= 0) tot = L(parts, 2);
-                    if (dl < lastBytes) lastBytes = 0; // next fragment/file
-                    var delta = dl - lastBytes; lastBytes = dl;
+                    var (dl, tot, _, title) = VideoText.ParseProgress(l);
+                    if (dl < lastBytes) { doneBefore += Math.Max(lastBytes, lastTotal); lastBytes = 0; } // next stream (video → audio) or next playlist entry
+                    var delta = dl - lastBytes; lastBytes = dl; if (tot > 0) lastTotal = tot;
                     if (delta > 0) HttpDownloader.Account(item, (int)Math.Min(int.MaxValue, delta));
-                    if (tot > 0 && tot != item.TotalSize) item.TotalSize = tot;
-                    if (item.Downloaded > tot && tot > 0) item.Downloaded = dl;
-                    item.Status = DownloadStatus.Downloading; item.ActiveConnections = item.EffectiveConnections;
-                    if (parts.Length > 5 && !string.IsNullOrWhiteSpace(parts[5]) && parts[5] != "NA" && item.Description?.Contains("[named]") != true)
-                    { item.FileName = Util.SanitizeFileName(parts[5]); item.Description = (item.Description ?? "") + "[named]"; }
+                    if (tot > 0 && doneBefore + tot != item.TotalSize) item.TotalSize = doneBefore + tot;
+                    if (item.TotalSize > 0 && item.Downloaded > item.TotalSize) item.Downloaded = doneBefore + dl;
+                    if (item.Status != DownloadStatus.Downloading) { item.Status = DownloadStatus.Downloading; item.Detail = null; }
+                    item.ActiveConnections = item.EffectiveConnections;
+                    if (title != null && item.Description?.Contains("[named]") != true && !playlist)
+                    { item.FileName = Util.SanitizeFileName(title) + Path.GetExtension(item.FileName ?? ".mp4"); item.Description = (item.Description ?? "") + "[named]"; }
                 }
                 else if (l.StartsWith("QDMF ")) finalPath = l.Substring(5).Trim();
-                else if (l.Contains("[Merger]") || l.Contains("[ExtractAudio]")) item.Status = DownloadStatus.Merging;
+                else
+                {
+                    var st = VideoText.Stage(l);
+                    if (st == "vs_Merging" || st == "vs_Converting") { item.Status = DownloadStatus.Merging; item.Detail = Loc.T(st); }
+                    else if (st != null && item.Status == DownloadStatus.Connecting) item.Detail = Loc.T(st);
+                    if (l.Contains("has already been downloaded")) item.Downloaded = Math.Max(item.Downloaded, item.TotalSize);
+                }
             };
-            p.ErrorDataReceived += (_, e) => { if (e.Data != null) err.AppendLine(e.Data); };
-            p.Start(); p.BeginOutputReadLine(); p.BeginErrorReadLine();
-            using (ct.Register(() => { try { p.Kill(true); } catch { } }))
-                await p.WaitForExitAsync(CancellationToken.None);
+            p.ErrorDataReceived += (_, e) =>
+            {
+                if (e.Data == null) return;
+                lock (err) err.AppendLine(e.Data);
+                var st = VideoText.Stage(e.Data);
+                if (st != null && item.Status == DownloadStatus.Connecting) item.Detail = Loc.T(st);
+            };
+            try
+            {
+                p.Start(); try { p.StandardInput.Close(); } catch { }
+                p.BeginOutputReadLine(); p.BeginErrorReadLine();
+                using (ct.Register(() => { try { p.Kill(true); } catch { } }))
+                    await p.WaitForExitAsync(CancellationToken.None);
+            }
+            finally { DeleteQuietly(ck); }
             item.ActiveConnections = 0;
             ct.ThrowIfCancellationRequested();
-            if (p.ExitCode != 0)
-            {
-                var msg = err.ToString().Split('\n').LastOrDefault(x => x.Contains("ERROR")) ?? err.ToString().Trim().Split('\n').LastOrDefault() ?? "yt-dlp failed";
-                throw new Exception(msg.Replace("ERROR:", "").Trim());
-            }
+            if (p.ExitCode != 0) return (p.ExitCode, err.ToString());
             if (!string.IsNullOrEmpty(finalPath) && File.Exists(finalPath))
             {
                 item.SaveFolder = Path.GetDirectoryName(finalPath);
@@ -234,8 +487,11 @@ namespace QDM.Core
                 item.TotalSize = new FileInfo(finalPath).Length;
                 item.Downloaded = item.TotalSize;
             }
+            else if (playlist && !string.IsNullOrEmpty(finalPath)) { item.Downloaded = Math.Max(item.Downloaded, item.TotalSize); }
+            return (0, null);
         }
-
-        static long L(string[] p, int i) => i < p.Length && double.TryParse(p[i], NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? (long)v : 0;
     }
+
+    /// <summary>A video failure already worded for the user (not retried by the network retry loop).</summary>
+    public class VideoException : Exception { public VideoException(string m) : base(m) { } }
 }

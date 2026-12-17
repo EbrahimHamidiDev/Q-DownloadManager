@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+PackageIdentifier: EbrahimHamidiMehr.QDM
+PackageVersion: 1.1.0
+PackageLocale: en-US
+Publisher: Ebrahim Hamidi Mehr
+PublisherUrl: https://github.com/OWNER
+PublisherSupportUrl: https://github.com/OWNER/QDM/issues
+Author: Ebrahim Hamidi Mehr
+PackageName: QDM - Q Download Manager
+PackageUrl: https://github.com/OWNER/QDM
+License: MIT
+LicenseUrl: https://github.com/OWNER/QDM/blob/main/LICENSE
+ShortDescription: Fast multi-connection download manager for Windows with browser integration.
+Description: QDM is an IDM-style download manager with multi-segment acceleration, resume, queues and schedules, a Chrome/Edge/Firefox extension, video downloads via yt-dlp, 14 themes and English/Persian UI.
+Moniker: qdm
+Tags:
+  - download-manager
+  - downloader
+  - accelerator
+  - youtube-dl
+  - yt-dlp
+ReleaseNotesUrl: https://github.com/OWNER/QDM/releases/tag/v1.1.0
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0

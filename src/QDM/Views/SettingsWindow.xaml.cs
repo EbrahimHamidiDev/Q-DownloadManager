@@ -50,6 +50,14 @@ namespace QDM.Views
             PxHttp.IsChecked = S.ProxyMode == ProxyMode.Http; PxSocks.IsChecked = S.ProxyMode == ProxyMode.Socks5;
             PxHost.Text = S.ProxyHost; PxPort.Text = S.ProxyPort.ToString(); PxUser.Text = S.ProxyUser; PxPass.Password = S.ProxyPassword ?? "";
             PxDetected.Text = Net.DescribeSystemProxy();
+            AutoVpnChk.IsChecked = S.AutoVpnProxy;
+            Ipv4Chk.IsChecked = S.VideoForceIPv4;
+            var cookieOpts = new[] { ("", Loc.T("CookiesNone")), ("firefox", "Firefox"), ("chrome", "Chrome"), ("edge", "Edge"), ("brave", "Brave"), ("opera", "Opera"), ("vivaldi", "Vivaldi") };
+            CookieBox.ItemsSource = cookieOpts.Select(o => o.Item2).ToList();
+            CookieBox.SelectedIndex = Math.Max(0, Array.FindIndex(cookieOpts, o => o.Item1 == (S.VideoCookiesBrowser ?? "")));
+            CookieBox.Tag = cookieOpts.Select(o => o.Item1).ToArray();
+            TorSeedChk.IsChecked = S.TorrentSeed; TorDhtChk.IsChecked = S.TorrentDht; TorEncChk.IsChecked = S.TorrentEncryption;
+            TorUpBox.Text = S.TorrentUploadLimitKB.ToString(); TorPortBox.Text = S.TorrentPort.ToString();
             ShowPaired();
             // files
             FolderBox.Text = S.DefaultFolder; CatFolders.IsChecked = S.UseCategoryFolders;
@@ -246,18 +254,31 @@ namespace QDM.Views
         // ---------------- tools
         void RefreshTools()
         {
-            YtStatus.Text = (VideoDownloader.HasYtDlp ? Loc.F("YtDlpStatus", "yt-dlp") : Loc.T("YtDlpMissing")) + "   •   FFmpeg: " + (VideoDownloader.HasFfmpeg ? Loc.T("Installed") : Loc.T("AutoInstall"));
+            YtStatus.Text = (VideoDownloader.HasYtDlp ? Loc.F("YtDlpStatus", "yt-dlp") : Loc.T("YtDlpMissing")) + "   •   FFmpeg: " + (VideoDownloader.HasFfmpeg ? Loc.T("Installed") : Loc.T("AutoInstall")) + "   •   Deno: " + (VideoDownloader.HasDeno ? Loc.T("Installed") : Loc.T("AutoInstall"));
         }
 
         async void YtDlp_Click(object sender, RoutedEventArgs e) => await RunTool(() => VideoDownloader.EnsureYtDlpAsync(new Progress<double>(p => ToolProg.Value = p), CancellationToken.None, true));
+
+        async void Deno_Click(object sender, RoutedEventArgs e) => await RunTool(() => VideoDownloader.EnsureDenoAsync(new Progress<double>(p => ToolProg.Value = p), CancellationToken.None, true));
+
+        async void DetectVpn_Click(object sender, RoutedEventArgs e)
+        {
+            PxResult.Text = "…";
+            var found = await ProxyResolver.DetectVpnAsync();
+            var f = found.FirstOrDefault();
+            if (f == null) { PxResult.Text = Loc.T("VpnNotFound"); PxResult.Foreground = (Brush)FindResource("TextDimBrush"); return; }
+            (f.Socks ? PxSocks : PxHttp).IsChecked = true;
+            PxHost.Text = "127.0.0.1"; PxPort.Text = f.Port.ToString(); PxUser.Text = ""; PxPass.Password = "";
+            ProxyResult(true, Loc.F("VpnFound", f.App + (f.Socks ? " (SOCKS5)" : " (HTTP)"), f.Port));
+        }
 
         async void Ffmpeg_Click(object sender, RoutedEventArgs e) => await RunTool(() => VideoDownloader.EnsureFfmpegAsync(new Progress<double>(p => ToolProg.Value = p), CancellationToken.None, true));
 
         async Task RunTool(Func<Task> f)
         {
-            YtBtn.IsEnabled = FfBtn.IsEnabled = false; ToolProg.Visibility = Visibility.Visible; ToolProg.Value = 0;
+            YtBtn.IsEnabled = FfBtn.IsEnabled = DenoBtn.IsEnabled = false; ToolProg.Visibility = Visibility.Visible; ToolProg.Value = 0;
             try { await f(); } catch (Exception ex) { Dialog.Info(ex.Message); }
-            finally { ToolProg.Visibility = Visibility.Collapsed; YtBtn.IsEnabled = FfBtn.IsEnabled = true; RefreshTools(); }
+            finally { ToolProg.Visibility = Visibility.Collapsed; YtBtn.IsEnabled = FfBtn.IsEnabled = DenoBtn.IsEnabled = true; RefreshTools(); }
         }
 
         async void CheckUpdate_Click(object sender, RoutedEventArgs e)
@@ -302,6 +323,11 @@ namespace QDM.Views
             S.SiteLogins = _sites.ToList();
             S.AntivirusEnabled = AvOn.IsChecked == true; S.UseDefender = AvDef.IsChecked == true; S.AntivirusPath = AvPath.Text.Trim(); S.AntivirusArgs = AvArgs.Text; S.AntivirusExtensions = AvTypes.Text;
             S.AutoCheckUpdates = AutoUpd.IsChecked == true;
+            S.AutoVpnProxy = AutoVpnChk.IsChecked == true; S.VideoForceIPv4 = Ipv4Chk.IsChecked == true;
+            S.VideoCookiesBrowser = CookieBox.Tag is string[] ck && CookieBox.SelectedIndex >= 0 ? ck[CookieBox.SelectedIndex] : "";
+            S.TorrentSeed = TorSeedChk.IsChecked == true; S.TorrentDht = TorDhtChk.IsChecked == true; S.TorrentEncryption = TorEncChk.IsChecked == true;
+            S.TorrentUploadLimitKB = Math.Max(0, I(TorUpBox.Text, 0)); S.TorrentPort = Math.Clamp(I(TorPortBox.Text, 0), 0, 65535);
+            _ = TorrentEngine.ApplySettingsAsync();
 
             var lang = LangEn.IsChecked == true ? "en" : "fa";
             if (lang != Loc.Lang) App.ApplyLanguage(lang);

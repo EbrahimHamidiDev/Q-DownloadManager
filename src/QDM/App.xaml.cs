@@ -111,6 +111,8 @@ namespace QDM
             Bridge.DownloadRequested += OnBrowserDownload;
             Bridge.VideoRequested += r => VideoWindow.Open(r.pageUrl ?? r.url, r);
             Bridge.LinksRequested += r => new GrabberWindow(r).Show();
+            Bridge.QueueRequested += OnBrowserQueue;
+            Bridge.TorrentRequested += r => { if (r?.url != null && (TorrentEngine.IsMagnet(r.url) || SafeUrl(r.url))) { ShowMain(); TorrentWindow.Open(r.url); } };
             if (Settings.BrowserIntegration) Bridge.Start();
 
             ClipMonitor = new ClipboardMonitor();
@@ -217,6 +219,10 @@ namespace QDM
         static void OpenExternal(string url)
         {
             url = url?.Trim();
+            // magnet links and .torrent files (from the browser, Explorer "Open with", or the command line); the torrent window is the confirmation
+            if (url != null && (url.StartsWith("magnet:?", StringComparison.OrdinalIgnoreCase) && !url.Any(char.IsControl)
+                || url.EndsWith(".torrent", StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(url)))
+            { Log.Info("Torrent request"); ShowMain(); TorrentWindow.Open(url); return; }
             if (!SafeUrl(url))
             {
                 Log.Warn("Rejected external download request: " + (url == null ? "(empty)" : url.Length > 200 ? url[..200] : url));
@@ -256,6 +262,7 @@ namespace QDM
                 ContentType = r.mime
             };
             if (r.video) item.Kind = DownloadKind.Http;
+            if (TorrentWindow.IsTorrentAddress(item.Url, item.FileName)) { ShowMain(); TorrentWindow.Open(item.Url, item); return; }
             if (!SafeUrl(item.Url)) { Log.Warn("Browser sent an unsupported address"); return; }
 
             // Expired link: the same file (name and, when known, size) is already in the list unfinished.
@@ -274,6 +281,27 @@ namespace QDM
                 return;
             }
             AddUrlWindow.Open(item);
+        }
+
+        /// <summary>"Add to queue" from the browser: links go straight into the main queue (paused until the queue runs).</summary>
+        void OnBrowserQueue(BrowserRequest r)
+        {
+            var urls = (r.links?.Select(l => l.url) ?? new[] { r.url }).Where(SafeUrl).Distinct().Take(2000).ToList();
+            if (urls.Count == 0) return;
+            var q = Manager.Queues.FirstOrDefault(x => x.Id == "main") ?? Manager.Queues.FirstOrDefault();
+            foreach (var u in urls)
+            {
+                var video = VideoText.IsVideoSite(u);
+                var it = new DownloadItem
+                {
+                    Url = u, Referer = r.referer ?? r.pageUrl, Cookies = r.cookies, UserAgent = r.userAgent,
+                    FileName = urls.Count == 1 && !string.IsNullOrWhiteSpace(r.filename) ? Util.SanitizeFileName(Path.GetFileName(r.filename)) : null,
+                    QueueId = q?.Id ?? "main", Kind = video ? DownloadKind.Video : DownloadKind.Http
+                };
+                if (video) { it.FileName = Util.SanitizeFileName(string.IsNullOrWhiteSpace(r.title) ? Util.FileNameFromUrl(u) : r.title) + ".mp4"; it.VideoFormat = "bv*+ba/b"; }
+                Manager.Add(it, false);
+            }
+            Notify(Loc.T("AddedToQueue"), Loc.F("AddedToQueueN", urls.Count, q?.Name ?? "Main"));
         }
 
         void OnCompleted(DownloadItem i)
@@ -368,6 +396,7 @@ namespace QDM
 
         protected override void OnExit(ExitEventArgs e)
         {
+            try { TorrentEngine.ShutdownAsync().Wait(4000); } catch { }
             if (_tray != null) { _tray.Visible = false; _tray.Dispose(); _tray = null; }
             base.OnExit(e);
         }

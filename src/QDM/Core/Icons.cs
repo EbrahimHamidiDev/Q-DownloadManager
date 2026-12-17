@@ -24,6 +24,7 @@ namespace QDM.Core
             ["cat_queue"] = new[] { (0, "M9 6 H20 M9 12 H20 M9 18 H20"), (4, "M3.1,6 A1.4,1.4 0 1 0 5.9,6 A1.4,1.4 0 1 0 3.1,6 Z"), (4, "M3.1,12 A1.4,1.4 0 1 0 5.9,12 A1.4,1.4 0 1 0 3.1,12 Z"), (4, "M3.1,18 A1.4,1.4 0 1 0 5.9,18 A1.4,1.4 0 1 0 3.1,18 Z") },
             ["cat_queue_run"] = new[] { (0, "M9 6 H20 M9 12 H14 M9 18 H20"), (4, "M16 9.2 L21 12 L16 14.8 Z"), (4, "M3.1,6 A1.4,1.4 0 1 0 5.9,6 A1.4,1.4 0 1 0 3.1,6 Z"), (4, "M3.1,12 A1.4,1.4 0 1 0 5.9,12 A1.4,1.4 0 1 0 3.1,12 Z"), (4, "M3.1,18 A1.4,1.4 0 1 0 5.9,18 A1.4,1.4 0 1 0 3.1,18 Z") },
             ["add"] = new[] { (1, "M8.5,3 H15.5 A5.5,5.5 0 0 1 21,8.5 V15.5 A5.5,5.5 0 0 1 15.5,21 H8.5 A5.5,5.5 0 0 1 3,15.5 V8.5 A5.5,5.5 0 0 1 8.5,3 Z"), (3, "M12 8 V16 M8 12 H16") },
+            ["torrent"] = new[] { (1, "M5 3 H9.5 V12 A2.5 2.5 0 0 0 14.5 12 V3 H19 V12 A7 7 0 0 1 5 12 Z"), (3, "M5 7 H9.5 M14.5 7 H19") },
             ["resume"] = new[] { (1, "M3,12 A9,9 0 1 0 21,12 A9,9 0 1 0 3,12 Z"), (4, "M10.2 8.4 L15.8 12 L10.2 15.6 Z") },
             ["stop"] = new[] { (1, "M3,12 A9,9 0 1 0 21,12 A9,9 0 1 0 3,12 Z"), (3, "M10 9 V15 M14 9 V15") },
             ["stopall"] = new[] { (1, "M8.3 3 H15.7 L21 8.3 V15.7 L15.7 21 H8.3 L3 15.7 V8.3 Z"), (4, "M10.5,9 H13.5 A1.5,1.5 0 0 1 15,10.5 V13.5 A1.5,1.5 0 0 1 13.5,15 H10.5 A1.5,1.5 0 0 1 9,13.5 V10.5 A1.5,1.5 0 0 1 10.5,9 Z") },
@@ -64,7 +65,7 @@ namespace QDM.Core
         /// <summary>Each action and category has its own colour; the glyph and its soft tile use it.</summary>
         static readonly Dictionary<string, Color> TileColors = new()
         {
-            ["add"] = C("#2F80ED"), ["resume"] = C("#16A34A"), ["stop"] = C("#E8A317"), ["stopall"] = C("#E5484D"), ["delete"] = C("#E5484D"),
+            ["add"] = C("#2F80ED"), ["torrent"] = C("#E11D48"), ["resume"] = C("#16A34A"), ["stop"] = C("#E8A317"), ["stopall"] = C("#E5484D"), ["delete"] = C("#E5484D"),
             ["delcomp"] = C("#0EA5A4"), ["options"] = C("#64748B"), ["scheduler"] = C("#8B5CF6"), ["startq"] = C("#0EA5E9"), ["stopq"] = C("#F97316"),
             ["grabber"] = C("#6366F1"), ["video"] = C("#EC4899"), ["more"] = C("#64748B"),
             ["cat_all"] = C("#2F80ED"), ["cat_zip"] = C("#D97706"), ["cat_doc"] = C("#2563EB"), ["cat_music"] = C("#DB2777"), ["cat_app"] = C("#0EA5A4"),

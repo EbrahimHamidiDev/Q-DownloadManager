@@ -40,7 +40,8 @@ async function pair() {
 }
 function hdrs(extra = {}) { return TOKEN ? { ...extra, "X-QDM-Token": TOKEN } : extra; }
 
-let settings = { enabled: true, extensions: "", exceptions: [], minSizeKB: 0, videoButton: true, lang: "fa" };
+let settings = { enabled: true, extensions: "", exceptions: [], minSizeKB: 0, videoButton: true, floatingPanel: true, videoSites: [], queues: [], lang: "fa" };
+let panelOff = false;               // user hid the floating panel from the popup
 let alive = false;
 let localOff = false;              // user paused capturing from the popup
 let lastPing = 0;
@@ -143,24 +144,48 @@ api.downloads.onCreated.addListener(async (item) => {
   }
 });
 
-// ------------------------------------------------------------------ media sniffing (for the video button / popup)
-const MEDIA_RX = /^(video\/|audio\/)|mpegurl|dash\+xml|application\/vnd\.apple/i;
+// ------------------------------------------------------------------ media sniffing (floating panel / popup)
+const MEDIA_RX = /^(video\/|audio\/)|mpegurl|dash\+xml|application\/vnd\.apple|application\/octet-stream/i;
+function mediaKind(url, type) {
+  if (/mpegurl|\.m3u8(\?|$)/i.test(type + " " + url)) return "hls";
+  if (/dash\+xml|\.mpd(\?|$)/i.test(type + " " + url)) return "dash";
+  if (/^audio\//i.test(type) || /\.(mp3|m4a|aac|ogg|opus|flac|wav|weba)(\?|$)/i.test(url)) return "audio";
+  if (/^video\//i.test(type) || /\.(mp4|webm|mkv|mov|flv|m4v|ts|3gp)(\?|$)/i.test(url)) return "video";
+  return null;
+}
+function qualityOf(url) {
+  const m = /(?:^|[^0-9])(2160|1440|1080|720|540|480|360|240|144)p?(?:[^0-9]|$)/i.exec(url) || /[?&](?:height|h|res|quality)=(\d{3,4})/i.exec(url);
+  return m ? m[1] + "p" : "";
+}
+function isVideoSite(url) {
+  try { const h = new URL(url).hostname.toLowerCase(); return (settings.videoSites || []).some(v => h === v || h.endsWith("." + v)); } catch { return false; }
+}
+function notifyTab(tabId) {
+  const list = media.get(tabId) || [];
+  api.action.setBadgeText?.({ tabId, text: list.length ? String(list.length) : "" });
+  api.tabs.sendMessage(tabId, { type: "mediaUpdate", list }).catch(() => {});
+}
 api.webRequest.onHeadersReceived.addListener((d) => {
   if (d.tabId < 0) return;
   const h = (d.responseHeaders || []).reduce((a, x) => (a[x.name.toLowerCase()] = x.value, a), {});
-  const type = h["content-type"] || "";
+  const type = (h["content-type"] || "").toLowerCase();
   if (!MEDIA_RX.test(type) && !/\.(m3u8|mpd)(\?|$)/i.test(d.url)) return;
-  const size = parseInt(h["content-length"] || "0", 10);
-  if (/^video\/|^audio\//i.test(type) && size > 0 && size < 300 * 1024) return; // tiny chunks / ads
+  const kind = mediaKind(d.url, type);
+  if (!kind) return;
+  let size = parseInt(h["content-length"] || "0", 10);
+  const cr = /\/(\d+)$/.exec(h["content-range"] || ""); if (cr) size = parseInt(cr[1], 10);
+  if ((kind === "video" || kind === "audio") && size > 0 && size < 300 * 1024) return; // ads, previews, segments
+  if (/[?&](range|bytestart|rbuf)=/i.test(d.url) || /videoplayback/i.test(d.url) && /googlevideo/i.test(d.url)) return; // YouTube chunks: use the page itself
   const list = media.get(d.tabId) || [];
   const base = d.url.split("?")[0];
-  if (!list.some(m => m.url.split("?")[0] === base)) {
-    list.push({ url: d.url, type, size });
-    if (list.length > 30) list.shift();
-    media.set(d.tabId, list);
-    api.action.setBadgeText?.({ tabId: d.tabId, text: String(list.length) });
-  }
-}, { urls: ["<all_urls>"], types: ["media", "xmlhttprequest", "other"] }, ["responseHeaders"]);
+  const old = list.find(m => m.url.split("?")[0] === base);
+  if (old) { if (size > old.size) old.size = size; return; }
+  const name = decodeURIComponent(base.split("/").pop() || "") || kind;
+  list.push({ url: d.url, type, kind, size, quality: qualityOf(d.url), name, at: Date.now() });
+  if (list.length > 40) list.shift();
+  media.set(d.tabId, list);
+  notifyTab(d.tabId);
+}, { urls: ["<all_urls>"], types: ["media", "xmlhttprequest", "other", "object"] }, ["responseHeaders"]);
 
 api.tabs.onRemoved.addListener(id => media.delete(id));
 api.tabs.onUpdated.addListener((id, info) => { if (info.status === "loading" && info.url) { media.delete(id); api.action.setBadgeText?.({ tabId: id, text: "" }); } });
@@ -174,45 +199,82 @@ async function sendVideo(tab, src) {
   } catch { return false; }
 }
 
+async function sendLinks(tab, links, toQueue) {
+  if (!links?.length) return false;
+  const body = { pageUrl: tab.url, referer: tab.url, title: tab.title, cookies: await cookiesFor(tab.url), userAgent: navigator.userAgent, links };
+  return post(toQueue ? "/queue" : "/links", body).then(() => true).catch(() => false);
+}
+async function sendOne(url, referer, toQueue, extra = {}) {
+  if (/^magnet:/i.test(url)) return post("/torrent", { url }).then(() => true).catch(() => false);
+  const body = { url, referer: referer || "", cookies: await cookiesFor(url), userAgent: navigator.userAgent, ...extra };
+  if (toQueue) return post("/queue", { ...body, links: [{ url, text: extra.title || "" }] }).then(() => true).catch(() => false);
+  if (isVideoSite(url)) return post("/video", { pageUrl: url, url, title: extra.title || "", referer: referer || url, cookies: body.cookies, userAgent: navigator.userAgent }).then(() => true).catch(() => false);
+  return post("/download", body).then(() => true).catch(() => false);
+}
+async function collect(tab, selectionOnly, filter) {
+  return await api.tabs.sendMessage(tab.id, { type: "collectLinks", selectionOnly, filter }).catch(() => null) || [];
+}
+
 // ------------------------------------------------------------------ context menus
 function t(en, fa) { return settings.lang === "en" ? en : fa; }
 function buildMenus() {
   api.contextMenus.removeAll(() => {
-    api.contextMenus.create({ id: "qdm-link", title: t("Download with QDM", "دانلود با QDM"), contexts: ["link"] });
-    api.contextMenus.create({ id: "qdm-media", title: t("Download this video with QDM", "دانلود این ویدیو با QDM"), contexts: ["video", "audio"] });
-    api.contextMenus.create({ id: "qdm-all", title: t("Download all links with QDM", "دانلود همه‌ی لینک‌ها با QDM"), contexts: ["page", "selection"] });
-    api.contextMenus.create({ id: "qdm-page-video", title: t("Download video from this page", "دانلود ویدیوی این صفحه"), contexts: ["page"] });
+    const add = (id, title, contexts, parentId) => api.contextMenus.create({ id, title, contexts, ...(parentId ? { parentId } : {}) });
+    add("qdm-link", t("Download with QDM", "دانلود با QDM"), ["link"]);
+    add("qdm-link-queue", t("Add link to QDM queue", "افزودن لینک به صف QDM"), ["link"]);
+    add("qdm-sel", t("Download selected links with QDM", "دانلود لینک‌های انتخاب‌شده با QDM"), ["selection"]);
+    add("qdm-sel-queue", t("Add selected links to QDM queue", "افزودن لینک‌های انتخاب‌شده به صف QDM"), ["selection"]);
+    add("qdm-media", t("Download this video / audio with QDM", "دانلود این ویدیو/صدا با QDM"), ["video", "audio"]);
+    add("qdm-image", t("Download image with QDM", "دانلود تصویر با QDM"), ["image"]);
+    add("qdm-page-video", t("Download video from this page", "دانلود ویدیوی این صفحه"), ["page"]);
+    add("qdm-all", t("Download all links with QDM…", "دانلود همه‌ی لینک‌ها با QDM…"), ["page"]);
+    add("qdm-all-media", t("Download all video and audio links…", "دانلود همه‌ی لینک‌های ویدیو و صدا…"), ["page"]);
   });
 }
 
 api.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId === "qdm-link") {
-    await post("/download", { url: info.linkUrl, referer: tab.url, cookies: await cookiesFor(info.linkUrl), userAgent: navigator.userAgent }).catch(() => {});
-  } else if (info.menuItemId === "qdm-media") {
-    await sendVideo(tab, info.srcUrl);
-  } else if (info.menuItemId === "qdm-page-video") {
-    await sendVideo(tab, "");
-  } else if (info.menuItemId === "qdm-all") {
-    const links = await api.tabs.sendMessage(tab.id, { type: "collectLinks", selectionOnly: !!info.selectionText }).catch(() => null);
-    if (links?.length) await post("/links", { pageUrl: tab.url, referer: tab.url, cookies: await cookiesFor(tab.url), links }).catch(() => {});
-  }
+  const id = info.menuItemId;
+  if (id === "qdm-link") await sendOne(info.linkUrl, tab.url, false, { title: info.selectionText || "" });
+  else if (id === "qdm-link-queue") await sendOne(info.linkUrl, tab.url, true);
+  else if (id === "qdm-image") await sendOne(info.srcUrl, tab.url, false);
+  else if (id === "qdm-media") await sendVideo(tab, info.srcUrl);
+  else if (id === "qdm-page-video") await sendVideo(tab, "");
+  else if (id === "qdm-sel" || id === "qdm-sel-queue") await sendLinks(tab, await collect(tab, true), id === "qdm-sel-queue");
+  else if (id === "qdm-all") await sendLinks(tab, await collect(tab, false), false);
+  else if (id === "qdm-all-media") await sendLinks(tab, await collect(tab, false, "media"), false);
 });
 
 // ------------------------------------------------------------------ messages from content script / popup
 api.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
-    if (msg.type === "settings") { await ping(); sendResponse({ ...settings, alive, localOff }); }
-    else if (msg.type === "video") { sendResponse({ ok: await sendVideo(sender.tab || msg.tab, msg.src) }); }
-    else if (msg.type === "media") { sendResponse(media.get(msg.tabId) || []); }
-    else if (msg.type === "downloadUrl") {
-      const ok = await post("/download", { url: msg.url, referer: msg.referer || "", cookies: await cookiesFor(msg.url), userAgent: navigator.userAgent }).then(() => true).catch(() => false);
+    const tab = sender.tab || msg.tab;
+    if (msg.type === "settings") { await ping(); sendResponse({ ...settings, alive, localOff, panelOff, videoSite: tab ? isVideoSite(tab.url) : false }); }
+    else if (msg.type === "video") { sendResponse({ ok: await sendVideo(tab, msg.src) }); }
+    else if (msg.type === "media") { sendResponse(media.get(msg.tabId ?? tab?.id) || []); }
+    else if (msg.type === "downloadUrl") { sendResponse({ ok: await sendOne(msg.url, msg.referer || tab?.url || "", !!msg.queue, { title: msg.title || "" }) }); }
+    else if (msg.type === "downloadMedia") {
+      // a sniffed stream: HLS/DASH and video-site pages go through the video engine, plain files through the normal dialog
+      const m = msg.item || {};
+      let ok;
+      if (msg.queue) ok = await sendOne(m.url, tab?.url, true, { title: tab?.title });
+      else if (m.kind === "hls" || m.kind === "dash") ok = await post("/video", { pageUrl: tab?.url, url: m.url, title: tab?.title, referer: tab?.url, cookies: await cookiesFor(tab?.url || m.url), userAgent: navigator.userAgent }).then(() => true).catch(() => false);
+      else ok = await post("/download", { url: m.url, referer: tab?.url || "", filename: m.name, fileSize: m.size || 0, mime: m.type || "", cookies: await cookiesFor(m.url), userAgent: navigator.userAgent }).then(() => true).catch(() => false);
       sendResponse({ ok });
     }
-    else if (msg.type === "toggle") { localOff = !localOff; sendResponse({ ...settings, alive, localOff }); }
+    else if (msg.type === "links") { sendResponse({ ok: await sendLinks(tab, msg.links, !!msg.queue) }); }
+    else if (msg.type === "collect") { sendResponse(await collect(msg.tab, false, msg.filter)); }
+    else if (msg.type === "magnet") { sendResponse({ ok: await post("/torrent", { url: msg.url }).then(() => true).catch(() => false) }); }
+    else if (msg.type === "toggle") { localOff = !localOff; sendResponse({ ...settings, alive, localOff, panelOff }); }
+    else if (msg.type === "togglePanel") {
+      panelOff = !panelOff; await api.storage.local.set({ panelOff });
+      const tabs = await api.tabs.query({}); for (const x of tabs) api.tabs.sendMessage(x.id, { type: "panelState", off: panelOff }).catch(() => {});
+      sendResponse({ panelOff });
+    }
     else sendResponse(null);
   })();
   return true;
 });
+api.storage.local.get("panelOff").then(v => { panelOff = !!v.panelOff; }).catch(() => {});
 
 api.runtime.onInstalled.addListener(() => { ping(true).then(buildMenus); });
 api.runtime.onStartup?.addListener(() => { ping(true).then(buildMenus); });

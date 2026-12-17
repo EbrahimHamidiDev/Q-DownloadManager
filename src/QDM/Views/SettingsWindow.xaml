@@ -120,8 +120,10 @@
                             </Grid>
                             <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                                 <Button Content="{Binding [TestProxy], Source={x:Static core:Loc.Instance}}" Click="TestProxy_Click"/>
-                                <TextBlock x:Name="PxResult" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="12,0"/>
+                                <Button Content="{Binding [DetectVpn], Source={x:Static core:Loc.Instance}}" Click="DetectVpn_Click" Margin="8,0,0,0"/>
+                                <TextBlock x:Name="PxResult" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="12,0" TextWrapping="Wrap" MaxWidth="380"/>
                             </StackPanel>
+                            <CheckBox x:Name="AutoVpnChk" Content="{Binding [AutoVpnProxy], Source={x:Static core:Loc.Instance}}" Margin="0,12,0,0"/>
 
                         </StackPanel>
                     </Border>
@@ -258,8 +260,25 @@
 <StackPanel Orientation="Horizontal">
     <Button x:Name="YtBtn" Content="{Binding [YtDlpUpdate], Source={x:Static core:Loc.Instance}}" Click="YtDlp_Click"/>
     <Button x:Name="FfBtn" Content="{Binding [FfmpegRepair], Source={x:Static core:Loc.Instance}}" Click="Ffmpeg_Click" Margin="8,0,0,0"/>
-    <ProgressBar x:Name="ToolProg" Width="160" Maximum="100" Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0"/>
+    <Button x:Name="DenoBtn" Content="{Binding [DenoInstall], Source={x:Static core:Loc.Instance}}" Click="Deno_Click" Margin="8,0,0,0"/>
+    <ProgressBar x:Name="ToolProg" Width="140" Maximum="100" Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0"/>
 </StackPanel>
+<CheckBox x:Name="Ipv4Chk" Content="{Binding [VideoIPv4], Source={x:Static core:Loc.Instance}}" Margin="0,12,0,0"/>
+<TextBlock Text="{Binding [VideoCookies], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,10,2,5"/>
+<ComboBox x:Name="CookieBox" Width="280" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Sec}">
+                        <StackPanel>
+<TextBlock Text="{Binding [TorrentSection], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H2}"/>
+<CheckBox x:Name="TorSeedChk" Content="{Binding [TorrentSeed], Source={x:Static core:Loc.Instance}}"/>
+<CheckBox x:Name="TorDhtChk" Content="{Binding [TorrentDht], Source={x:Static core:Loc.Instance}}" Margin="0,6,0,0"/>
+<CheckBox x:Name="TorEncChk" Content="{Binding [TorrentEnc], Source={x:Static core:Loc.Instance}}" Margin="0,6,0,0"/>
+<Grid Margin="0,10,0,0">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <StackPanel><TextBlock Text="{Binding [TorrentUpload], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="TorUpBox"/></StackPanel>
+    <StackPanel Grid.Column="2"><TextBlock Text="{Binding [TorrentPort], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="TorPortBox"/></StackPanel>
+</Grid>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Sec}">

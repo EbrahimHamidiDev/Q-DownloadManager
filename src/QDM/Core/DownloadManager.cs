@@ -109,7 +109,7 @@ namespace QDM.Core
             if (string.IsNullOrEmpty(item.Category) || item.Category == "General") item.Category = item.Kind == DownloadKind.Video ? "Video" : CategoryFor(item.FileName);
             if (string.IsNullOrEmpty(item.SaveFolder)) item.SaveFolder = FolderFor(item.Category);
             if (item.Url.StartsWith("ftp", StringComparison.OrdinalIgnoreCase)) item.Kind = DownloadKind.Ftp;
-            if (S.DuplicateAction != "overwrite" && !item.Overwrite && item.Kind != DownloadKind.Video)
+            if (S.DuplicateAction != "overwrite" && !item.Overwrite && item.Kind is not (DownloadKind.Video or DownloadKind.Torrent))
             {
                 var p = Util.UniquePath(item.FullPath);
                 // also avoid clashing with another item in the list
@@ -290,6 +290,7 @@ namespace QDM.Core
             IDownloader dl = item.Kind switch
             {
                 DownloadKind.Video => new VideoDownloader(),
+                DownloadKind.Torrent => new TorrentDownloader(),
                 DownloadKind.Ftp => new FtpDownloader(GlobalLimiter),
                 _ => new HttpDownloader(GlobalLimiter)
             };
@@ -328,6 +329,7 @@ namespace QDM.Core
             finally
             {
                 _running.Remove(item.Id);
+                item.Detail = null;
                 item.Speed = 0; item.ActiveConnections = 0;
                 foreach (var s in item.Segments) s.Active = false;
                 item.NotifyProgress(); item.RefreshTexts();

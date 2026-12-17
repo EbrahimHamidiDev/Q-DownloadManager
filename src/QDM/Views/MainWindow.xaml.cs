@@ -109,11 +109,13 @@ namespace QDM.Views
             DragEnter += (_, _) => { if (!FileDrag.Active) DropHint(true); };
             Grid.PreviewMouseLeftButtonDown += Grid_DragDown;
             Grid.PreviewMouseMove += Grid_DragMove;
+            Grid.PreviewMouseLeftButtonUp += Grid_DragUp;
             DragLeave += (_, e) => { var p = e.GetPosition(this); if (p.X <= 0 || p.Y <= 0 || p.X >= ActualWidth || p.Y >= ActualHeight) DropHint(false); };
             PreviewKeyDown += (_, e) =>
             {
                 if (Keyboard.Modifiers != ModifierKeys.Control) return;
                 if (e.Key == Key.N) { AddUrl_Click(null, null); e.Handled = true; }
+                if (e.Key == Key.T) { AddTorrent_Click(null, null); e.Handled = true; }
                 else if (e.Key == Key.F) { SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; }
                 else if (e.Key == Key.V && !(Keyboard.FocusedElement is TextBox))
                 {
@@ -396,7 +398,7 @@ namespace QDM.Views
             ColName.Header = Loc.T("ColName"); ColSize.Header = Loc.T("ColSize"); ColStatus.Header = Loc.T("ColStatus");
             ColEta.Header = Loc.T("ColEta"); ColSpeed.Header = Loc.T("ColTransfer"); ColLast.Header = Loc.T("ColLastTry"); ColDesc.Header = Loc.T("Description");
             MenuTasks.Header = Loc.T("Tasks"); MenuFile.Header = Loc.T("File"); MenuDownloads.Header = Loc.T("Downloads"); MenuView.Header = Loc.T("View"); MenuHelp.Header = Loc.T("Help");
-            MiAdd.Header = Loc.T("AddUrl"); MiBatch.Header = Loc.T("Batch"); MiVideo.Header = Loc.T("Video"); MiGrabber.Header = Loc.T("Grabber");
+            MiAdd.Header = Loc.T("AddUrl"); MiTorrent.Header = Loc.T("AddTorrent"); MiBatch.Header = Loc.T("Batch"); MiVideo.Header = Loc.T("Video"); MiGrabber.Header = Loc.T("Grabber");
             MiExport.Header = Loc.T("Export"); MiImport.Header = Loc.T("Import"); MiExit.Header = Loc.T("Exit");
             MiResumeAll.Header = Loc.T("ResumeAll"); MiStopAll.Header = Loc.T("StopAll"); MiDelDone.Header = Loc.T("DeleteCompleted");
             MiQueues.Header = Loc.T("QueueManager"); MiScheduler.Header = Loc.T("Scheduler"); MiLimiter.Header = Loc.T("SpeedPopup"); MiAfter.Header = Loc.T("AfterDone"); MiOptions.Header = Loc.T("Options");
@@ -410,7 +412,7 @@ namespace QDM.Views
 
             bool labels = App.Settings.ToolbarLabels;
             void T(Button b, string key) { b.Content = labels ? Loc.T(key) : null; b.ToolTip = Loc.T(key); }
-            T(TbAdd, "AddUrl"); T(TbResume, "Resume"); T(TbStop, "Stop"); T(TbStopAll, "StopAll"); T(TbDelete, "Delete");
+            T(TbAdd, "AddUrl"); T(TbTorrent, "Torrent"); T(TbResume, "Resume"); T(TbStop, "Stop"); T(TbStopAll, "StopAll"); T(TbDelete, "Delete");
             T(TbDelDone, "DeleteCompleted"); T(TbOptions, "Options"); T(TbScheduler, "Scheduler"); T(TbStartQ, "StartQueue");
             T(TbStopQ, "StopQueue"); T(TbNewQ, "NewQueue"); T(TbGrabber, "Grabber"); T(TbVideo, "Video"); T(MoreBtn, "More");
             TitleText.Text = Loc.T("AppName");
@@ -475,6 +477,8 @@ namespace QDM.Views
         {
             try { return Clipboard.ContainsText() ? Clipboard.GetText().Trim() : ""; } catch { return ""; }
         }
+
+        void AddTorrent_Click(object sender, RoutedEventArgs e) => TorrentWindow.Open(null);
 
         void AddUrl_Click(object sender, RoutedEventArgs e)
         {
@@ -687,18 +691,28 @@ namespace QDM.Views
 
         // ------------------------------------------------------------ drag finished files out to Explorer / desktop / apps
         Point? _dragFrom;
+        DownloadItem _keepSelectionFor;   // pressed on a row that is already part of a multi-selection
         void Grid_DragDown(object sender, MouseButtonEventArgs e)
         {
-            _dragFrom = null;
+            _dragFrom = null; _keepSelectionFor = null;
             if (Keyboard.Modifiers != ModifierKeys.None) return;
             var row = FindParent<DataGridRow>(e.OriginalSource as DependencyObject);
-            if (row?.Item is DownloadItem it && it.Status == DownloadStatus.Completed) _dragFrom = e.GetPosition(Grid);
+            if (row?.Item is not DownloadItem it || it.Status != DownloadStatus.Completed) return;
+            _dragFrom = e.GetPosition(Grid);
+            // WPF drops the rest of the selection on mouse-down; keep it so all selected files can be dragged together.
+            if (row.IsSelected && Grid.SelectedItems.Count > 1) { _keepSelectionFor = it; e.Handled = true; row.Focus(); }
+        }
+        void Grid_DragUp(object sender, MouseButtonEventArgs e)
+        {
+            // a plain click (no drag) on a multi-selection selects just that row, like Explorer
+            if (_keepSelectionFor != null) { Grid.SelectedItems.Clear(); Grid.SelectedItem = _keepSelectionFor; }
+            _keepSelectionFor = null; _dragFrom = null;
         }
         void Grid_DragMove(object sender, MouseEventArgs e)
         {
-            if (_dragFrom == null || e.LeftButton != MouseButtonState.Pressed) { _dragFrom = null; return; }
+            if (_dragFrom == null || e.LeftButton != MouseButtonState.Pressed) { _dragFrom = null; _keepSelectionFor = null; return; }
             if (!FileDrag.Moved(_dragFrom.Value, e.GetPosition(Grid))) return;
-            _dragFrom = null;
+            _dragFrom = null; _keepSelectionFor = null;
             var under = FindParent<DataGridRow>(e.OriginalSource as DependencyObject)?.Item as DownloadItem;
             var items = Sel.Where(i => i.Status == DownloadStatus.Completed).ToList();
             if (under != null && !items.Contains(under)) items = new List<DownloadItem> { under };
@@ -717,12 +731,15 @@ namespace QDM.Views
             string text = null;
             try
             {
+                if (e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] tf && tf.Any(f => f.EndsWith(".torrent", StringComparison.OrdinalIgnoreCase)))
+                { foreach (var f in tf.Where(f => f.EndsWith(".torrent", StringComparison.OrdinalIgnoreCase))) TorrentWindow.Open(f); return; }
                 if (e.Data.GetDataPresent(DataFormats.UnicodeText)) text = e.Data.GetData(DataFormats.UnicodeText) as string;
                 else if (e.Data.GetDataPresent("UniformResourceLocatorW")) { using var ms = e.Data.GetData("UniformResourceLocatorW") as MemoryStream; text = ms == null ? null : System.Text.Encoding.Unicode.GetString(ms.ToArray()).TrimEnd('\0'); }
                 else if (e.Data.GetDataPresent(DataFormats.FileDrop) && e.Data.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0 && files[0].EndsWith(".txt", StringComparison.OrdinalIgnoreCase)) text = File.ReadAllText(files[0]);
             }
             catch { }
             if (string.IsNullOrWhiteSpace(text)) return;
+            if (text.TrimStart().StartsWith("magnet:?", StringComparison.OrdinalIgnoreCase)) { TorrentWindow.Open(text.Trim()); return; }
             var urls = Util.ExtractUrls(text).Distinct().ToList();
             if (urls.Count == 1) AddUrlWindow.Open(urls[0]);
             else if (urls.Count > 1) new BatchWindow(urls) { Owner = this }.ShowDialog();

@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+PackageIdentifier: EbrahimHamidiMehr.QDM
+PackageVersion: 1.1.0
+InstallerType: nullsoft
+Scope: user
+InstallModes:
+  - interactive
+  - silent
+UpgradeBehavior: install
+ProductCode: QDM
+Protocols:
+  - qdm
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/OWNER/QDM/releases/download/v1.1.0/QDM-Setup-1.1.0.exe
+    InstallerSha256: 588B88962B4917A1D85334F591C643E855C1AD788E48ACAFDA3A08AD8A028EE4
+ManifestType: installer
+ManifestVersion: 1.9.0

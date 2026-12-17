@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "url": "https://github.com/OWNER/QDM/releases/download/v1.0.0/QDM-Setup-1.0.0.exe",
-  "sha256": "SHA256_OF_INSTALLER",
-  "notes": "First public release."
+  "version": "1.1.0",
+  "url": "https://github.com/OWNER/QDM/releases/download/v1.1.0/QDM-Setup-1.1.0.exe",
+  "sha256": "588b88962b4917a1d85334f591c643e855c1ad788e48acafda3a08ad8a028ee4",
+  "notes": "Video downloads fixed (YouTube, VPN), 70+ video sites, torrents, browser extension 1.1, in-place upgrade."
 }

@@ -11,9 +11,9 @@
     <RootNamespace>QDM</RootNamespace>
     <AssemblyName>QDM</AssemblyName>
     <ApplicationIcon>Assets\qdm.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
     <Product>QDM - Q Download Manager</Product>
     <Authors>Ebrahim Hamidi Mehr</Authors>
     <Company>Ebrahim Hamidi Mehr</Company>
@@ -27,6 +27,9 @@
     <InvariantGlobalization>false</InvariantGlobalization>
     <NoWarn>SYSLIB0014;CS0618;CA1416;WFAC010</NoWarn>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MonoTorrent" Version="3.0.2" />
+  </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\Fonts\*.ttf" />
     <Resource Include="Assets\qdm.ico" />

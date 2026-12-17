@@ -353,7 +353,7 @@ namespace QDM.Core
         {
             var msg = (ex.InnerException?.Message ?? ex.Message ?? "").Split('\n')[0];
             Log.Error($"{item?.FileName} ({item?.Url})", ex);
-            if (ex is DiskFullException) return ex.Message;
+            if (ex is DiskFullException or VideoException) return ex.Message;
             if (DiskSpace.IsDiskFull(ex)) return Loc.T("err_disk");
             var m = System.Text.RegularExpressions.Regex.Match(msg, @"HTTP (\d{3})");
             int code = m.Success ? int.Parse(m.Groups[1].Value) : 0;

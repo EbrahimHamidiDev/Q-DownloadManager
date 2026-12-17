@@ -24,6 +24,7 @@ namespace QDM.Core
         public string title { get; set; }
         public bool video { get; set; }
         public List<LinkEntry> links { get; set; }
+        public bool queue { get; set; }
     }
 
     public class LinkEntry { public string url { get; set; } public string text { get; set; } }
@@ -42,6 +43,8 @@ namespace QDM.Core
         public event Action<BrowserRequest> DownloadRequested;
         public event Action<BrowserRequest> VideoRequested;
         public event Action<BrowserRequest> LinksRequested;
+        public event Action<BrowserRequest> QueueRequested;
+        public event Action<BrowserRequest> TorrentRequested;
 
         /// <summary>Listens on the first free port of 9614-9623; the extension probes the same range.</summary>
         public const int FirstPort = 9614, PortRange = 10;
@@ -157,6 +160,9 @@ namespace QDM.Core
                                 exceptions = s.SiteExceptions,
                                 minSizeKB = s.MinCaptureSizeKB,
                                 videoButton = s.ShowVideoButton,
+                                floatingPanel = s.ShowVideoButton,
+                                videoSites = VideoText.VideoHosts,
+                                queues = DownloadManager.Instance?.Queues.Select(q => new { id = q.Id, name = q.Name }).ToArray(),
                                 lang = Loc.Lang
                             });
                             break;
@@ -171,6 +177,14 @@ namespace QDM.Core
                         case "/links":
                             var lr = JsonSerializer.Deserialize<BrowserRequest>(body);
                             if (lr?.links != null) DownloadManager.Ui(() => LinksRequested?.Invoke(lr));
+                            break;
+                        case "/queue":
+                            var qr = JsonSerializer.Deserialize<BrowserRequest>(body);
+                            if (qr != null && (qr.links?.Count > 0 || !string.IsNullOrEmpty(qr.url))) DownloadManager.Ui(() => QueueRequested?.Invoke(qr));
+                            break;
+                        case "/torrent":
+                            var tr = JsonSerializer.Deserialize<BrowserRequest>(body);
+                            if (tr != null && !string.IsNullOrEmpty(tr.url)) DownloadManager.Ui(() => TorrentRequested?.Invoke(tr));
                             break;
                         default:
                             await Respond(ns, 404, "{\"ok\":false}", origin); return;

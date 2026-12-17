@@ -11,3 +11,11 @@ body{width:330px;margin:0;padding:14px;background:#0F1220;color:#E8EBF7;font:13p
 .row{display:flex;gap:6px;margin:10px 0}.row input{flex:1;background:#20263D;border:1px solid #2A3150;border-radius:9px;color:#E8EBF7;padding:7px 9px;direction:ltr}
 button{border:0;border-radius:9px;background:#20263D;color:#E8EBF7;padding:7px 12px;cursor:pointer;font:inherit}
 .primary{width:100%;background:linear-gradient(90deg,#6C7BFF,#A35CFF);color:#fff;font-weight:600;padding:9px}
+.row2{display:flex;gap:6px;margin-top:6px}.row2 button{flex:1;font-size:12px}
+.opt{display:flex;align-items:center;gap:6px;margin-top:10px;color:#8D94B3;font-size:12px;cursor:pointer}
+.item .b{border:0;border-radius:8px;width:28px;height:26px;padding:0;background:#2A3150;color:#fff;font:700 13px Arial}
+.item .b.dl{background:linear-gradient(90deg,#6C7BFF,#A35CFF)}
+.item small{color:#8D94B3;font-size:10.5px;display:block}.item .nm{flex:1;min-width:0}
+.item .nm span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;font-size:12px}
+.k{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font:700 9px Arial;color:#fff;flex:none;background:#7C3AED}
+.k.audio{background:#DB2777}.k.hls,.k.dash{background:#0EA5E9}

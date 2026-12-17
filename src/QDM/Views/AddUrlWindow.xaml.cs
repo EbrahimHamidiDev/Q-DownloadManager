@@ -26,17 +26,17 @@ namespace QDM.Views
         private bool _userNamed, _userFolder, _loading;
         DownloadManager M => App.Manager;
 
-        static readonly string[] VideoHosts = { "youtube.com", "youtu.be", "vimeo.com", "dailymotion.com", "aparat.com", "instagram.com", "twitter.com", "x.com", "tiktok.com", "facebook.com", "twitch.tv", "soundcloud.com", "namava.ir", "filimo.com", "telewebion.com", "reddit.com", "bilibili.com", "ok.ru", "vk.com", "rumble.com" };
 
         public static bool IsVideoPage(string url)
         {
-            try { var h = new Uri(url).Host.ToLowerInvariant(); return VideoHosts.Any(v => h == v || h.EndsWith("." + v)); } catch { return false; }
+            return VideoText.IsVideoSite(url);
         }
 
         public static void Open(string url) => Open(new DownloadItem { Url = url ?? "" });
 
         public static void Open(DownloadItem prefill)
         {
+            if (!string.IsNullOrEmpty(prefill.Url) && TorrentWindow.IsTorrentAddress(prefill.Url, prefill.FileName)) { TorrentWindow.Open(prefill.Url, prefill); return; }
             if (!string.IsNullOrEmpty(prefill.Url) && IsVideoPage(prefill.Url)) { VideoWindow.Open(prefill.Url, null, prefill); return; }
             var w = new AddUrlWindow(prefill, false);
             // own taskbar button so Minimize sends it to the taskbar instead of a stub above it
@@ -203,6 +203,12 @@ namespace QDM.Views
             if (_loading || _edit) return;
             // a video page (YouTube, Aparat, ...) pasted here goes straight to the video download window
             var u = UrlBox.Text.Trim();
+            if (u.StartsWith("magnet:?", StringComparison.OrdinalIgnoreCase))
+            {
+                _debounce.Stop(); _probeCts?.Cancel();
+                Dispatcher.BeginInvoke(new Action(() => { TorrentWindow.Open(u, null); Close(); }));
+                return;
+            }
             if (Util.IsUrl(u) && IsVideoPage(u))
             {
                 _debounce.Stop(); _probeCts?.Cancel();

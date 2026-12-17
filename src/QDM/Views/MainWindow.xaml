@@ -196,6 +196,7 @@
                 <Menu Background="Transparent" FontSize="12.5">
                     <MenuItem Style="{StaticResource TopMenu}" x:Name="MenuTasks">
                         <MenuItem x:Name="MiAdd" Tag="&#xE710;" Click="AddUrl_Click" InputGestureText="Ctrl+N"/>
+                        <MenuItem x:Name="MiTorrent" Tag="&#xE896;" Click="AddTorrent_Click" InputGestureText="Ctrl+T"/>
                         <MenuItem x:Name="MiBatch" Tag="&#xE8FD;" Click="Batch_Click"/>
                         <MenuItem x:Name="MiVideo" Tag="&#xE714;" Click="Video_Click"/>
                         <MenuItem x:Name="MiGrabber" Tag="&#xE774;" Click="Grabber_Click"/>
@@ -236,6 +237,7 @@
                     <Button x:Name="MoreBtn" DockPanel.Dock="Right" Style="{StaticResource TbBtn}" Tag="more" Click="More_Click" Visibility="Collapsed"/>
                     <StackPanel x:Name="ToolPanel" Orientation="Horizontal" DockPanel.Dock="Left">
                         <Button x:Name="TbAdd" Style="{StaticResource TbBtn}" Tag="add" Click="AddUrl_Click"/>
+                        <Button x:Name="TbTorrent" Style="{StaticResource TbBtn}" Tag="torrent" Click="AddTorrent_Click"/>
                         <Button x:Name="TbResume" Style="{StaticResource TbBtn}" Tag="resume" Click="Resume_Click"/>
                         <Button x:Name="TbStop" Style="{StaticResource TbBtn}" Tag="stop" Click="Pause_Click"/>
                         <Button x:Name="TbStopAll" Style="{StaticResource TbBtn}" Tag="stopall" Click="StopAll_Click"/>

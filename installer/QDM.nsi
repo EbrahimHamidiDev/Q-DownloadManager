@@ -8,7 +8,7 @@ SetCompressorDictSize 64
 !define APPNAME "QDM"
 !define FULLNAME "QDM - Q Download Manager"
 !ifndef VERSION
-  !define VERSION "1.0.0"
+  !define VERSION "1.1.0"
 !endif
 !define PUBLISHER "Ebrahim Hamidi Mehr"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\QDM"
@@ -35,6 +35,10 @@ VIAddVersionKey "LegalCopyright" "Copyright (C) 2026 QDM"
 
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
+!include "Sections.nsh"
+
+Var Upgrade   ; 1 = an earlier QDM is installed or its data exists: keep the download list and settings
+Var OldVer
 
 !define MUI_ICON "qdm.ico"
 !define MUI_UNICON "qdm.ico"
@@ -46,10 +50,15 @@ VIAddVersionKey "LegalCopyright" "Copyright (C) 2026 QDM"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\QDM.exe"
 !define MUI_LANGDLL_ALLLANGUAGES
 
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW UpgradeTitle
 !insertmacro MUI_PAGE_WELCOME
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW UpgradeTitle
 !insertmacro MUI_PAGE_LICENSE "license.txt"
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW UpgradeTitle
 !insertmacro MUI_PAGE_DIRECTORY
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW ShowUpgrade
 !insertmacro MUI_PAGE_COMPONENTS
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW UpgradeTitle
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -64,16 +73,16 @@ LangString SecDesk ${LANG_ENGLISH} "Desktop shortcut"
 LangString SecDesk ${LANG_FARSI} "میانبر روی دسکتاپ"
 LangString SecStart ${LANG_ENGLISH} "Start with Windows"
 LangString SecStart ${LANG_FARSI} "اجرا همراه ویندوز"
+LangString SecClean ${LANG_ENGLISH} "Clean start (delete download list and settings)"
+LangString SecClean ${LANG_FARSI} "شروع از صفر (پاک کردن لیست دانلودها و تنظیمات)"
+LangString UpgradeText ${LANG_ENGLISH} "QDM $OldVer is installed. It will be upgraded to ${VERSION}; your download list and settings are kept."
+LangString UpgradeText ${LANG_FARSI} "QDM نسخه‌ی $OldVer نصب است و به ${VERSION} ارتقا پیدا می‌کند؛ لیست دانلودها و تنظیمات حفظ می‌شوند."
+LangString UpdTitle ${LANG_ENGLISH} "Update QDM"
+LangString UpdTitle ${LANG_FARSI} "به‌روزرسانی QDM"
+LangString UpdBtn ${LANG_ENGLISH} "&Update"
+LangString UpdBtn ${LANG_FARSI} "به‌روزرسانی"
 LangString Running ${LANG_ENGLISH} "QDM is running. It will be closed to continue."
 LangString Running ${LANG_FARSI} "QDM در حال اجراست و برای ادامه بسته می‌شود."
-
-Function .onInit
-  ${GetParameters} $R0
-  ClearErrors
-  ${GetOptions} $R0 "/S" $R1
-  IfErrors 0 +2
-  !insertmacro MUI_LANGDLL_DISPLAY
-FunctionEnd
 
 Function CloseQDM
   nsExec::Exec 'taskkill /IM QDM.exe /F'
@@ -83,22 +92,21 @@ Function CloseQDM
 
 FunctionEnd
 
+Section /o "$(SecClean)" SEC_CLEAN
+  ; only when the user ticks it: start with an empty list and default settings
+  Call CloseQDM
+  Delete "$APPDATA\QDM\downloads.json"
+  Delete "$APPDATA\QDM\settings.json"
+  Delete "$APPDATA\QDM\*.tmp"
+  Delete "$APPDATA\QDM\*.bak"
+  Delete "$APPDATA\QDM\qdm.log"
+  RMDir /r "$APPDATA\QDM\Temp"
+SectionEnd
+
 Section "!$(SecMain)" SEC_MAIN
   SectionIn RO
   Call CloseQDM
-  ; a normal (re)install starts clean: no old download list or settings.
-  ; the in-app updater runs with /UPDATE and keeps everything.
-  ${GetParameters} $R0
-  ClearErrors
-  ${GetOptions} $R0 "/UPDATE" $R1
-  IfErrors 0 keepdata
-    Delete "$APPDATA\QDM\downloads.json"
-    Delete "$APPDATA\QDM\settings.json"
-    Delete "$APPDATA\QDM\*.tmp"
-    Delete "$APPDATA\QDM\*.bak"
-    Delete "$APPDATA\QDM\qdm.log"
-    RMDir /r "$APPDATA\QDM\Temp"
-  keepdata:
+  ; upgrades (manual Setup over an old version, or the in-app updater with /UPDATE) keep the download list and settings.
   SetOutPath "$INSTDIR"
   File /r "${SRC}\*.*"
   SetOutPath "$INSTDIR\Extensions"
@@ -125,6 +133,17 @@ Section "!$(SecMain)" SEC_MAIN
   WriteRegStr HKCU "Software\Classes\qdm" "URL Protocol" ""
   WriteRegStr HKCU "Software\Classes\qdm\DefaultIcon" "" "$INSTDIR\QDM.exe,0"
   WriteRegStr HKCU "Software\Classes\qdm\shell\open\command" "" '"$INSTDIR\QDM.exe" "%1"'
+  ; torrents: "Open with QDM" for .torrent files, and magnet links when no other app handles them yet
+  WriteRegStr HKCU "Software\Classes\QDM.Torrent" "" "Torrent file"
+  WriteRegStr HKCU "Software\Classes\QDM.Torrent\DefaultIcon" "" "$INSTDIR\QDM.exe,0"
+  WriteRegStr HKCU "Software\Classes\QDM.Torrent\shell\open\command" "" '"$INSTDIR\QDM.exe" "%1"'
+  WriteRegStr HKCU "Software\Classes\.torrent\OpenWithProgids" "QDM.Torrent" ""
+  ReadRegStr $0 HKCR "magnet\shell\open\command" ""
+  StrCmp $0 "" 0 +5
+    WriteRegStr HKCU "Software\Classes\magnet" "" "URL:Magnet link"
+    WriteRegStr HKCU "Software\Classes\magnet" "URL Protocol" ""
+    WriteRegStr HKCU "Software\Classes\magnet\DefaultIcon" "" "$INSTDIR\QDM.exe,0"
+    WriteRegStr HKCU "Software\Classes\magnet\shell\open\command" "" '"$INSTDIR\QDM.exe" "%1"'
 
   CreateDirectory "$SMPROGRAMS\QDM"
   CreateShortcut "$SMPROGRAMS\QDM\QDM - Q Download Manager.lnk" "$INSTDIR\QDM.exe" "" "$INSTDIR\QDM.exe" 0
@@ -154,6 +173,48 @@ Function .onInstSuccess
   Exec '"$INSTDIR\QDM.exe"'
 FunctionEnd
 
+Function .onInit
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/S" $R1
+  IfErrors 0 +2
+  !insertmacro MUI_LANGDLL_DISPLAY
+  ; detect an earlier install (registry) or leftover data → upgrade mode
+  StrCpy $Upgrade 0
+  ReadRegStr $OldVer HKCU "${UNINSTKEY}" "DisplayVersion"
+  ReadRegStr $0 HKCU "Software\QDM" "InstallDir"
+  StrCmp $0 "" 0 isup
+  IfFileExists "$APPDATA\QDM\downloads.json" isup notup
+  isup:
+    StrCpy $Upgrade 1
+    StrCmp $OldVer "" 0 +2
+      StrCpy $OldVer "1.0"
+    ; keep the user's earlier choice for "Start with Windows"
+    ReadRegStr $1 HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "QDM"
+    StrCmp $1 "" 0 +2
+      !insertmacro UnselectSection ${SEC_START}
+    Goto initdone
+  notup:
+    ; fresh install: nothing to clean, hide the option
+    SectionSetText ${SEC_CLEAN} ""
+  initdone:
+FunctionEnd
+
+Function UpgradeTitle
+  StrCmp $Upgrade 1 0 +2
+    SendMessage $HWNDPARENT ${WM_SETTEXT} 0 "STR:$(UpdTitle) ${VERSION}"
+FunctionEnd
+
+Function ShowUpgrade
+  StrCmp $Upgrade 1 0 done
+    !insertmacro MUI_HEADER_TEXT "$(UpdTitle) ${VERSION}" "$(UpgradeText)"
+    SendMessage $HWNDPARENT ${WM_SETTEXT} 0 "STR:$(UpdTitle) ${VERSION}"
+    GetDlgItem $0 $HWNDPARENT 1
+    SendMessage $0 ${WM_SETTEXT} 0 "STR:$(UpdBtn)"
+  done:
+FunctionEnd
+
+
 Section "Uninstall"
   nsExec::Exec 'taskkill /IM QDM.exe /F'
   Sleep 600
@@ -164,6 +225,11 @@ Section "Uninstall"
   RMDir /r "$SMPROGRAMS\QDM"
   DeleteRegKey HKCU "${UNINSTKEY}"
   DeleteRegKey HKCU "Software\Classes\qdm"
+  DeleteRegKey HKCU "Software\Classes\QDM.Torrent"
+  DeleteRegValue HKCU "Software\Classes\.torrent\OpenWithProgids" "QDM.Torrent"
+  ReadRegStr $0 HKCU "Software\Classes\magnet\shell\open\command" ""
+  StrCmp $0 '"$INSTDIR\QDM.exe" "%1"' 0 +2
+    DeleteRegKey HKCU "Software\Classes\magnet"
   DeleteRegKey HKCU "Software\QDM"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "QDM"
   RMDir /r "$INSTDIR"

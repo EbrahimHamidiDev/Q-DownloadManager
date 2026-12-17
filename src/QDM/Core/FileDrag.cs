@@ -15,7 +15,7 @@ namespace QDM.Core
 
         public static bool Start(DependencyObject source, IEnumerable<string> paths)
         {
-            var list = paths.Where(p => !string.IsNullOrEmpty(p) && File.Exists(p)).Distinct().ToArray();
+            var list = paths.Where(p => !string.IsNullOrEmpty(p) && (File.Exists(p) || Directory.Exists(p))).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             if (list.Length == 0) return false;
             var data = new DataObject();
             var sc = new StringCollection(); sc.AddRange(list);

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Download engine shared by Windows (WPF, src/QDM) and Linux / macOS (Avalonia, src/QDM.Desktop).
+       No UI types here: the app hands its dispatcher, dialogs and notifications in through CoreHost. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>QDM.Core</RootNamespace>
+    <AssemblyName>QDM.Core</AssemblyName>
+    <NoWarn>SYSLIB0014;CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MonoTorrent" Version="3.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\QDM.Platform.Abstractions\QDM.Platform.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

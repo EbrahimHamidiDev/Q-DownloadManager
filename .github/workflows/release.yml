@@ -1,7 +1,9 @@
 name: Release
+# Manual only (Actions tab > Run workflow). Pick a tag such as v1.2.0 in "Use workflow from" to build, selftest
+# and attach the files to that GitHub Release; pick a branch for a test build that publishes nothing.
+# (Not on tag push, so files you upload to a release yourself are never replaced.)
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -13,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
       - name: Install NSIS
         run: choco install nsis -y
       - name: Restore signing certificate (optional)
@@ -23,18 +25,46 @@ jobs:
           [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\cert.pfx", [Convert]::FromBase64String($env:CERT_B64))
           "QDM_CERT_PFX=$env:RUNNER_TEMP\cert.pfx" >> $env:GITHUB_ENV
           "QDM_CERT_PASS=${{ secrets.CERT_PASS }}" >> $env:GITHUB_ENV
+      - name: Check tag matches QDM.csproj
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}".TrimStart("v")
+          $proj = (Select-Xml -Path src/QDM/QDM.csproj -XPath "//Version").Node.InnerText.Trim()
+          if ($tag -ne $proj) { throw "Tag v$tag does not match <Version>$proj</Version> in src/QDM/QDM.csproj" }
       - name: Build
         shell: pwsh
         run: |
           $env:PATH += ";C:\Program Files (x86)\NSIS"
-          ./build.ps1
+          if ("${{ github.ref }}".StartsWith("refs/tags/v")) { ./build.ps1 -Version "${{ github.ref_name }}" } else { ./build.ps1 }
+      - name: Selftest (installer and portable start and open the main window)
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          $setup = Get-ChildItem out/release/QDM-Setup-*.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList "/S" -Wait
+          $exe = Join-Path $env:LOCALAPPDATA "Programs\QDM\QDM.exe"
+          if (!(Test-Path $exe)) { throw "installer did not install $exe" }
+          $p = Start-Process $exe -ArgumentList "/selftest" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "installed QDM selftest exit $($p.ExitCode)" }
+          $zip = Get-ChildItem out/release/QDM-Portable-*.zip | Select-Object -First 1
+          Expand-Archive $zip.FullName -DestinationPath "$env:RUNNER_TEMP\portable" -Force
+          $pexe = Get-ChildItem "$env:RUNNER_TEMP\portable" -Recurse -Filter QDM.exe | Select-Object -First 1
+          $p = Start-Process $pexe.FullName -ArgumentList "/selftest" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "portable QDM selftest exit $($p.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qdm-release
+          path: out/release/*
       - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v')
         with:
           files: out/release/*
           body_path: CHANGELOG.md
 
   scoop:
     needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,7 +92,7 @@ jobs:
     needs: build
     runs-on: windows-latest
     # Runs only after the first version is already accepted in microsoft/winget-pkgs
-    if: ${{ vars.WINGET_ENABLED == 'true' }}
+    if: ${{ startsWith(github.ref, 'refs/tags/v') && vars.WINGET_ENABLED == 'true' }}
     steps:
       - uses: vedantmgoyal9/winget-releaser@main
         with:

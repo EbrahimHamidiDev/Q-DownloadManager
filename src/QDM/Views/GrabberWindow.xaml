@@ -3,12 +3,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:QDM.Views"
         xmlns:core="clr-namespace:QDM.Core"
-        Title="{Binding [GrabberTitle], Source={x:Static core:Loc.Instance}}" Width="960" Height="720" MinWidth="760" MinHeight="560">
+        xmlns:qc="clr-namespace:QDM.Core;assembly=QDM.Core"
+        Title="{Binding [GrabberTitle], Source={x:Static qc:Loc.Instance}}" Width="960" Height="720" MinWidth="760" MinHeight="560">
     <Grid Margin="24,20,24,20">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <Border Style="{StaticResource Card}" Margin="0,0,0,12">
             <StackPanel>
-                <TextBlock Text="{Binding [StartPage], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+                <TextBlock Text="{Binding [StartPage], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
                 <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <TextBox x:Name="UrlBox" FlowDirection="LeftToRight"/>
@@ -18,22 +19,22 @@
                 </Grid>
                 <WrapPanel>
                     <StackPanel Margin="0,0,14,0">
-                        <TextBlock Text="{Binding [Preset], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+                        <TextBlock Text="{Binding [Preset], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
                         <ComboBox x:Name="PresetBox" Width="200" SelectionChanged="Preset_Changed"/>
                     </StackPanel>
                     <StackPanel Margin="0,0,14,0">
-                        <TextBlock Text="{Binding [FileTypes], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+                        <TextBlock Text="{Binding [FileTypes], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
                         <TextBox x:Name="ExtBox" Width="300" FlowDirection="LeftToRight"/>
                     </StackPanel>
                     <StackPanel Margin="0,0,14,0">
-                        <TextBlock Text="{Binding [Depth], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+                        <TextBlock Text="{Binding [Depth], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
                         <ComboBox x:Name="DepthBox" Width="70"/>
                     </StackPanel>
                     <StackPanel Margin="0,0,14,0">
-                        <TextBlock Text="{Binding [MaxPages], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+                        <TextBlock Text="{Binding [MaxPages], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
                         <TextBox x:Name="MaxBox" Width="80" Text="200" FlowDirection="LeftToRight"/>
                     </StackPanel>
-                    <CheckBox x:Name="SameSite" Content="{Binding [SameSite], Source={x:Static core:Loc.Instance}}" IsChecked="True" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
+                    <CheckBox x:Name="SameSite" Content="{Binding [SameSite], Source={x:Static qc:Loc.Instance}}" IsChecked="True" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
                 </WrapPanel>
             </StackPanel>
         </Border>
@@ -48,8 +49,8 @@
                     <TextBox x:Name="FilterBox" Padding="30,6,8,6" TextChanged="Filter_Changed"/>
                     <TextBlock Text="&#xE71C;" Style="{StaticResource Icon}" FontSize="12" HorizontalAlignment="Left" Margin="11,0,0,0" Foreground="{DynamicResource TextDimBrush}" IsHitTestVisible="False"/>
                 </Grid>
-                <Button Content="{Binding [SelectAll], Source={x:Static core:Loc.Instance}}" Padding="10,5" Margin="8,0,0,0" Click="SelectAll_Click"/>
-                <Button Content="{Binding [ColSize], Source={x:Static core:Loc.Instance}}" Padding="10,5" Margin="6,0,0,0" Click="Sizes_Click"/>
+                <Button Content="{Binding [SelectAll], Source={x:Static qc:Loc.Instance}}" Padding="10,5" Margin="8,0,0,0" Click="SelectAll_Click"/>
+                <Button Content="{Binding [ColSize], Source={x:Static qc:Loc.Instance}}" Padding="10,5" Margin="6,0,0,0" Click="Sizes_Click"/>
             </StackPanel>
         </Grid>
 
@@ -72,13 +73,13 @@
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBox x:Name="FolderBox" FlowDirection="LeftToRight"/>
-                <Button Grid.Column="1" Margin="8,0,0,0" Content="{Binding [Browse], Source={x:Static core:Loc.Instance}}" Click="Browse_Click"/>
+                <Button Grid.Column="1" Margin="8,0,0,0" Content="{Binding [Browse], Source={x:Static qc:Loc.Instance}}" Click="Browse_Click"/>
             </Grid>
             <ComboBox Grid.Column="2" x:Name="QueueBox" DisplayMemberPath="Name"/>
             <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="12,0,0,0">
-                <CheckBox x:Name="KeepStruct" Content="{Binding [KeepStructure], Source={x:Static core:Loc.Instance}}" Margin="0,0,12,0"/>
+                <CheckBox x:Name="KeepStruct" Content="{Binding [KeepStructure], Source={x:Static qc:Loc.Instance}}" Margin="0,0,12,0"/>
                 <Button Style="{StaticResource PrimaryBtn}" Click="Download_Click">
-                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE896;" Style="{StaticResource Icon}" FontSize="13" Foreground="White" Margin="0,0,8,0"/><TextBlock Text="{Binding [DownloadSelected], Source={x:Static core:Loc.Instance}}"/></StackPanel>
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE896;" Style="{StaticResource Icon}" FontSize="13" Foreground="White" Margin="0,0,8,0"/><TextBlock Text="{Binding [DownloadSelected], Source={x:Static qc:Loc.Instance}}"/></StackPanel>
                 </Button>
             </StackPanel>
         </Grid>

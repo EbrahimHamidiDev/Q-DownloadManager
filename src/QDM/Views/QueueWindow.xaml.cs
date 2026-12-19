@@ -162,7 +162,7 @@ namespace QDM.Views
             _files.Clear();
             CommitTimes();
             M.Save();
-            if (_tasksDirty) WinTasks.Sync(M.Queues);
+            if (_tasksDirty) SystemTasks.Sync(M.Queues);
             if (_open == this) _open = null;
         }
 
@@ -457,7 +457,7 @@ namespace QDM.Views
                 Child = content, Height = 34, Width = Math.Max(100, FilesList.ActualWidth - 24),
                 Background = (Brush)FindResource("SurfaceBrush"), BorderBrush = (Brush)FindResource("AccentBrush"), BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(6),
                 Effect = new DropShadowEffect { BlurRadius = 16, ShadowDepth = 4, Direction = 270, Opacity = 0.25 }, Margin = new Thickness(8, 0, 8, 12),
-                FlowDirection = Loc.Instance.Flow, IsHitTestVisible = false
+                FlowDirection = Ui.Flow, IsHitTestVisible = false
             };
             // the row shown in the ghost must not look dimmed like its source
             content.DataContext = row;

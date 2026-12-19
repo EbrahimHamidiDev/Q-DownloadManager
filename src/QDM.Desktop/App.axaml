@@ -1,0 +1,11 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="QDM.Desktop.App"
+             RequestedThemeVariant="Dark">
+    <Application.Styles>
+        <!-- Fluent stays underneath for controls QDM does not restyle (NumericUpDown, pickers…) -->
+        <FluentTheme />
+        <!-- the QDM look: 1:1 port of src/QDM/App.xaml (see Infra/CONTRACT.md) -->
+        <StyleInclude Source="avares://QDM/Infra/Styles.axaml"/>
+    </Application.Styles>
+</Application>

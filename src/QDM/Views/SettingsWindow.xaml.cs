@@ -28,6 +28,7 @@ namespace QDM.Views
             // general
             StartWin.IsChecked = S.StartWithWindows; ToTray.IsChecked = S.MinimizeToTray; ClipChk.IsChecked = S.MonitorClipboard;
             Notif.IsChecked = S.ShowCompleteDialog; ProgWin.IsChecked = S.ShowProgressWindow; Sound.IsChecked = S.PlaySound;
+            StartHiddenChk.IsChecked = S.StartDownloadWindowsHidden; TrayProgChk.IsChecked = S.TrayProgress; SleepChk.IsChecked = S.PreventSleep;
             DupBox.ItemsSource = new[] { "rename", "overwrite", "ask" }.Select(k => new Option { Key = k, Label = Loc.T("dup_" + k) }).ToList();
             DupBox.SelectedItem = ((System.Collections.Generic.List<Option>)DupBox.ItemsSource).FirstOrDefault(o => o.Key == S.DuplicateAction);
             // appearance
@@ -300,6 +301,7 @@ namespace QDM.Views
             long Lg(string t, long d) => long.TryParse(t, out var v) ? v : d;
             S.StartWithWindows = StartWin.IsChecked == true; S.MinimizeToTray = ToTray.IsChecked == true; S.MonitorClipboard = ClipChk.IsChecked == true;
             S.ShowCompleteDialog = Notif.IsChecked == true; S.ShowProgressWindow = ProgWin.IsChecked == true; S.PlaySound = Sound.IsChecked == true;
+            S.StartDownloadWindowsHidden = StartHiddenChk.IsChecked == true; S.TrayProgress = TrayProgChk.IsChecked == true; S.PreventSleep = SleepChk.IsChecked == true;
             S.DuplicateAction = (DupBox.SelectedItem as Option)?.Key ?? "rename";
             S.Theme = _theme; S.AccentOverride = _accent;
             S.ShowSegmentMap = SegMapChk.IsChecked == true; S.ShowSpeedGraph = GraphChk.IsChecked == true; ProgressWindow.ApplyVisualsToAll();
@@ -332,7 +334,7 @@ namespace QDM.Views
             var lang = LangEn.IsChecked == true ? "en" : "fa";
             if (lang != Loc.Lang) App.ApplyLanguage(lang);
             ThemeManager.Apply(S.Theme, S.AccentOverride);
-            StartupReg.Apply(S.StartWithWindows);
+            Autostart.Apply(S.StartWithWindows);
             if (bridgeChanged) { if (S.BrowserIntegration) App.Bridge.Start(); else App.Bridge.Stop(); }
             if (catsChanged) App.MainWin?.ApplyLayoutSettings();
             try { Directory.CreateDirectory(S.DefaultFolder); } catch { }

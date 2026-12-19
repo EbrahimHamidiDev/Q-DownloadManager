@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Linux and macOS side of QDM.Platform. Uses the system's own tools (secret-tool, systemctl, xdg-open,
+       security, launchctl, open, pmset ...) so no native libraries ship with QDM. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>QDM.Platform.Unix</RootNamespace>
+    <!-- this library only loads on Linux / macOS -->
+    <NoWarn>CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\QDM.Platform.Abstractions\QDM.Platform.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

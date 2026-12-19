@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:QDM.Views"
         xmlns:core="clr-namespace:QDM.Core"
-        Title="{Binding [QueueManager], Source={x:Static core:Loc.Instance}}" Width="960" Height="640" MinWidth="640" MinHeight="460" ResizeMode="CanResize">
+        xmlns:qc="clr-namespace:QDM.Core;assembly=QDM.Core"
+        Title="{Binding [QueueManager], Source={x:Static qc:Loc.Instance}}" Width="960" Height="640" MinWidth="640" MinHeight="460" ResizeMode="CanResize">
     <Window.Resources>
         <v:QueueLayout x:Key="Lay"/>
 
@@ -138,7 +139,7 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="30"/><ColumnDefinition Width="34"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <core:IconView Kind="grip" Brush="{DynamicResource TextDimBrush}" Width="16" Height="16" Cursor="SizeAll" ToolTip="{Binding [DragHint], Source={x:Static core:Loc.Instance}}"/>
+                <core:IconView Kind="grip" Brush="{DynamicResource TextDimBrush}" Width="16" Height="16" Cursor="SizeAll" ToolTip="{Binding [DragHint], Source={x:Static qc:Loc.Instance}}"/>
                 <TextBlock Grid.Column="1" Text="{Binding IndexText}" Style="{StaticResource Dim}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,8,0">
                     <core:IconView Kind="{Binding Item.IconKind}" Tile="True" Brush="{DynamicResource InkBrush}" Width="20" Height="20" Margin="0,0,8,0"/>
@@ -174,16 +175,16 @@
             <!-- ============ queues (start side) ============ -->
             <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="{Binding [QueuesHeader], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Dim}" FontWeight="SemiBold" FontSize="12.5" Margin="16,14,12,6"/>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding [QueuesHeader], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Dim}" FontWeight="SemiBold" FontSize="12.5" Margin="16,14,12,6"/>
                     <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="8,10">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Button x:Name="NewBtn" Style="{StaticResource SqPrimary}" Click="NewQueue_Click" ToolTip="{Binding [NewQueue], Source={x:Static core:Loc.Instance}}">
+                            <Button x:Name="NewBtn" Style="{StaticResource SqPrimary}" Click="NewQueue_Click" ToolTip="{Binding [NewQueue], Source={x:Static qc:Loc.Instance}}">
                                 <core:IconView Kind="plus" Brush="{DynamicResource AccentTextBrush}" Width="18" Height="18"/>
                             </Button>
-                            <Button x:Name="RenameBtn" Style="{StaticResource SqBtn}" Click="Rename_Click" ToolTip="{Binding [RenameQueue], Source={x:Static core:Loc.Instance}}">
+                            <Button x:Name="RenameBtn" Style="{StaticResource SqBtn}" Click="Rename_Click" ToolTip="{Binding [RenameQueue], Source={x:Static qc:Loc.Instance}}">
                                 <core:IconView Kind="pencil" Brush="{DynamicResource TextBrush}" Width="17" Height="17"/>
                             </Button>
-                            <Button x:Name="DeleteBtn" Style="{StaticResource SqBtn}" Click="Delete_Click" ToolTip="{Binding [DeleteQueue], Source={x:Static core:Loc.Instance}}">
+                            <Button x:Name="DeleteBtn" Style="{StaticResource SqBtn}" Click="Delete_Click" ToolTip="{Binding [DeleteQueue], Source={x:Static qc:Loc.Instance}}">
                                 <core:IconView Kind="trash" Brush="{DynamicResource ErrorBrush}" Width="17" Height="17"/>
                             </Button>
                         </StackPanel>
@@ -250,36 +251,36 @@
                     </TabControl.Template>
 
                     <!-- files -->
-                    <TabItem x:Name="TabFiles" Style="{StaticResource TopTab}" Header="{Binding [QueueFiles], Source={x:Static core:Loc.Instance}}">
+                    <TabItem x:Name="TabFiles" Style="{StaticResource TopTab}" Header="{Binding [QueueFiles], Source={x:Static qc:Loc.Instance}}">
                         <DockPanel>
                             <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,9,14,9">
                                 <WrapPanel>
                                     <Button x:Name="StartBtn" Style="{StaticResource ActPrimary}" Click="Start_Click">
-                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,7,0" Foreground="{DynamicResource AccentTextBrush}"/><TextBlock Text="{Binding [StartQueue], Source={x:Static core:Loc.Instance}}"/></StackPanel>
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,7,0" Foreground="{DynamicResource AccentTextBrush}"/><TextBlock Text="{Binding [StartQueue], Source={x:Static qc:Loc.Instance}}"/></StackPanel>
                                     </Button>
                                     <Button x:Name="StopBtn" Style="{StaticResource ActBtn}" Click="Stop_Click">
-                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE71A;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,7,0"/><TextBlock Text="{Binding [StopQueue], Source={x:Static core:Loc.Instance}}"/></StackPanel>
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE71A;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,7,0"/><TextBlock Text="{Binding [StopQueue], Source={x:Static qc:Loc.Instance}}"/></StackPanel>
                                     </Button>
                                     <Border Width="1" Height="20" Background="{DynamicResource BorderBrush}" Margin="4,0,10,0" VerticalAlignment="Center"/>
                                     <Button Style="{StaticResource ActBtn}" Click="AddDownload_Click">
-                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,7,0"/><TextBlock Text="{Binding [AddDownload], Source={x:Static core:Loc.Instance}}"/></StackPanel>
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,7,0"/><TextBlock Text="{Binding [AddDownload], Source={x:Static qc:Loc.Instance}}"/></StackPanel>
                                     </Button>
                                     <Button x:Name="RemoveBtn" Style="{StaticResource ActBtn}" Click="RemoveFromQueue_Click">
-                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE738;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,7,0"/><TextBlock Text="{Binding [RemoveFromQueue], Source={x:Static core:Loc.Instance}}"/></StackPanel>
+                                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE738;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,7,0"/><TextBlock Text="{Binding [RemoveFromQueue], Source={x:Static qc:Loc.Instance}}"/></StackPanel>
                                     </Button>
-                                    <Button x:Name="UpBtn" Style="{StaticResource ActBtn}" Click="Up_Click" ToolTip="{Binding [MoveUp], Source={x:Static core:Loc.Instance}}" Padding="11,5">
+                                    <Button x:Name="UpBtn" Style="{StaticResource ActBtn}" Click="Up_Click" ToolTip="{Binding [MoveUp], Source={x:Static qc:Loc.Instance}}" Padding="11,5">
                                         <TextBlock Text="&#xE70E;" Style="{StaticResource Icon}" FontSize="12"/>
                                     </Button>
-                                    <Button x:Name="DownBtn" Style="{StaticResource ActBtn}" Click="Down_Click" ToolTip="{Binding [MoveDown], Source={x:Static core:Loc.Instance}}" Padding="11,5">
+                                    <Button x:Name="DownBtn" Style="{StaticResource ActBtn}" Click="Down_Click" ToolTip="{Binding [MoveDown], Source={x:Static qc:Loc.Instance}}" Padding="11,5">
                                         <TextBlock Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="12"/>
                                     </Button>
                                 </WrapPanel>
                             </Border>
                             <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,8">
                                 <DockPanel LastChildFill="False">
-                                    <TextBlock DockPanel.Dock="Left" Text="{Binding [MaxSimultaneous], Source={x:Static core:Loc.Instance}}" VerticalAlignment="Center" FontSize="12.5" Margin="0,0,10,0"/>
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding [MaxSimultaneous], Source={x:Static qc:Loc.Instance}}" VerticalAlignment="Center" FontSize="12.5" Margin="0,0,10,0"/>
                                     <ComboBox x:Name="ParallelBox" DockPanel.Dock="Left" Width="70" SelectionChanged="Parallel_Changed"/>
-                                    <TextBlock DockPanel.Dock="Right" Text="{Binding [DragHint], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center"/>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding [DragHint], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center"/>
                                 </DockPanel>
                             </Border>
                             <Grid Margin="10,0,10,0">
@@ -291,10 +292,10 @@
                                             <ColumnDefinition Width="30"/><ColumnDefinition Width="34"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="1" Text="#" Style="{StaticResource Dim}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        <TextBlock Grid.Column="2" Text="{Binding [ColName], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="4,0,0,0"/>
-                                        <TextBlock Grid.Column="3" Text="{Binding [ColSize], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,10,0"
+                                        <TextBlock Grid.Column="2" Text="{Binding [ColName], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding [ColSize], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,10,0"
                                                    Width="{Binding SizeW, Source={StaticResource Lay}}" Visibility="{Binding SizeVis, Source={StaticResource Lay}}"/>
-                                        <TextBlock Grid.Column="4" Text="{Binding [ColStatus], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                        <TextBlock Grid.Column="4" Text="{Binding [ColStatus], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"
                                                    Width="{Binding StatusW, Source={StaticResource Lay}}"/>
                                     </Grid>
                                 </Border>
@@ -312,24 +313,24 @@
                     </TabItem>
 
                     <!-- schedule -->
-                    <TabItem x:Name="TabSched" Style="{StaticResource TopTab}" Header="{Binding [QueueSchedule], Source={x:Static core:Loc.Instance}}">
+                    <TabItem x:Name="TabSched" Style="{StaticResource TopTab}" Header="{Binding [QueueSchedule], Source={x:Static qc:Loc.Instance}}">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel Margin="20,12,20,16">
                                 <!-- auto start -->
                                 <Border Style="{StaticResource Card}" Padding="16,12">
                                     <StackPanel>
                                         <CheckBox x:Name="AutoStartCheck" Click="Sched_Changed" Margin="0,0,0,10">
-                                            <TextBlock Text="{Binding [AutoStart], Source={x:Static core:Loc.Instance}}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding [AutoStart], Source={x:Static qc:Loc.Instance}}" FontWeight="SemiBold"/>
                                         </CheckBox>
                                         <StackPanel IsEnabled="{Binding IsChecked, ElementName=AutoStartCheck}">
                                             <Grid MaxWidth="540" HorizontalAlignment="Left">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="150"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*" MinWidth="170"/></Grid.ColumnDefinitions>
                                                 <StackPanel>
-                                                    <TextBlock Text="{Binding [StartTimeLbl], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+                                                    <TextBlock Text="{Binding [StartTimeLbl], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
                                                     <TextBox x:Name="StartBox" FlowDirection="LeftToRight" LostFocus="Time_LostFocus" KeyDown="Time_KeyDown" MaxLength="5" Tag="HH:MM"/>
                                                 </StackPanel>
                                                 <StackPanel Grid.Column="2">
-                                                    <TextBlock Text="{Binding [RepeatLbl], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+                                                    <TextBlock Text="{Binding [RepeatLbl], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
                                                     <ComboBox x:Name="RepeatBox" SelectionChanged="Repeat_Changed"/>
                                                 </StackPanel>
                                             </Grid>
@@ -337,7 +338,7 @@
                                             <TextBlock x:Name="NextRunText" Style="{StaticResource Dim}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"/>
                                             <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                                                 <CheckBox x:Name="RunClosedCheck" Style="{StaticResource Tick}" Click="Sched_Changed" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{Binding [RunWhenClosed], Source={x:Static core:Loc.Instance}}" VerticalAlignment="Center" Margin="8,0,0,0" Cursor="Hand" MouseLeftButtonUp="RunClosedLabel_Click" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding [RunWhenClosed], Source={x:Static qc:Loc.Instance}}" VerticalAlignment="Center" Margin="8,0,0,0" Cursor="Hand" MouseLeftButtonUp="RunClosedLabel_Click" TextWrapping="Wrap"/>
                                             </StackPanel>
                                         </StackPanel>
                                     </StackPanel>
@@ -347,20 +348,20 @@
                                 <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,12,0,0">
                                     <StackPanel>
                                         <CheckBox x:Name="AutoStopCheck" Click="Sched_Changed" Margin="0,0,0,10">
-                                            <TextBlock Text="{Binding [AutoStop], Source={x:Static core:Loc.Instance}}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding [AutoStop], Source={x:Static qc:Loc.Instance}}" FontWeight="SemiBold"/>
                                         </CheckBox>
                                         <Grid MaxWidth="540" HorizontalAlignment="Left">
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="150"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*" MinWidth="170"/></Grid.ColumnDefinitions>
                                             <StackPanel IsEnabled="{Binding IsChecked, ElementName=AutoStopCheck}">
-                                                <TextBlock Text="{Binding [StopTimeLbl], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+                                                <TextBlock Text="{Binding [StopTimeLbl], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
                                                 <TextBox x:Name="StopBox" FlowDirection="LeftToRight" LostFocus="Time_LostFocus" KeyDown="Time_KeyDown" MaxLength="5" Tag="HH:MM"/>
                                             </StackPanel>
                                             <StackPanel Grid.Column="2">
-                                                <TextBlock Text="{Binding [AfterQueueDone], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+                                                <TextBlock Text="{Binding [AfterQueueDone], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
                                                 <ComboBox x:Name="AfterBox" SelectionChanged="After_Changed"/>
                                             </StackPanel>
                                         </Grid>
-                                        <TextBlock x:Name="AfterHint" Style="{StaticResource Dim}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding [AfterHint], Source={x:Static core:Loc.Instance}}"/>
+                                        <TextBlock x:Name="AfterHint" Style="{StaticResource Dim}" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" Text="{Binding [AfterHint], Source={x:Static qc:Loc.Instance}}"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -371,7 +372,7 @@
         </Grid>
 
         <Border Grid.Row="1" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="16,10">
-            <Button Content="{Binding [Close], Source={x:Static core:Loc.Instance}}" MinWidth="96" HorizontalAlignment="Right" IsCancel="True" Click="Close_Click"/>
+            <Button Content="{Binding [Close], Source={x:Static qc:Loc.Instance}}" MinWidth="96" HorizontalAlignment="Right" IsCancel="True" Click="Close_Click"/>
         </Border>
     </Grid>
 </v:QWindow>

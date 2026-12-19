@@ -1,6 +1,7 @@
 {
-  "version": "1.1.0",
-  "url": "https://github.com/OWNER/QDM/releases/download/v1.1.0/QDM-Setup-1.1.0.exe",
-  "sha256": "588b88962b4917a1d85334f591c643e855c1ad788e48acafda3a08ad8a028ee4",
-  "notes": "Video downloads fixed (YouTube, VPN), 70+ video sites, torrents, browser extension 1.1, in-place upgrade."
+  "version": "1.2.0",
+  "url": "https://github.com/EbrahimHamidiDev/Q-DownloadManager/releases/download/v1.2.0/QDM-Setup-1.2.0.exe",
+  "sha256": "578d5f096c4f5a0b78fb4a9d134ded500b0fc0a5e3b733dc3a88f5a13ecfaa19",
+  "notes": "Hide download windows (the download keeps going), live progress on the QDM icon and taskbar, keep-awake while downloading, .NET 10.",
+  "page": "https://github.com/EbrahimHamidiDev/Q-DownloadManager/releases/tag/v1.2.0"
 }

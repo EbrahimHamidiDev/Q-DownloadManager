@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Pipes;
@@ -16,7 +16,8 @@ namespace QDM
 {
     public partial class App : Application
     {
-        public static AppSettings Settings { get; private set; } = new AppSettings();
+        /// <summary>The settings live in QDM.Core (shared with the Linux / macOS app).</summary>
+        public static AppSettings Settings { get => CoreHost.Settings; private set => CoreHost.Settings = value; }
         public static DownloadManager Manager { get; private set; }
         public static BrowserBridge Bridge { get; } = new BrowserBridge();
         public static ClipboardMonitor ClipMonitor { get; private set; }
@@ -27,12 +28,28 @@ namespace QDM
         private static bool _exiting;
         public static bool Exiting => _exiting;
 
+        /// <summary>Connects the shared engine to Windows and to this WPF UI. Runs before anything touches QDM.Core.</summary>
+        static void ConnectCore()
+        {
+            CoreHost.Platform = new QDM.Platform.Windows.WindowsPlatform(Util.TempDir, m => Log.Warn(m));
+            CoreHost.Ui = new WpfDispatcher();
+            CoreHost.NotifyHandler = Notify;
+            CoreHost.ExitHandler = ExitApp;
+            CoreHost.ShowMainHandler = ShowMain;
+            CoreHost.ConfirmHandler = (msg, title) => Task.FromResult(Dialog.Confirm(msg, title));
+            CoreHost.PowerCountdownHandler = a => new CountdownWindow(a).Show();
+            CoreHost.CategoryBrush = key => FileColors.For(key);
+            DownloadManager.DetailViewsOpen = () => ProgressWindow.AnyOpen || QueueWindow.AnyOpen;
+        }
+
         protected override void OnStartup(StartupEventArgs e)
         {
+            ConnectCore();
+            SelfTest = e.Args.Any(x => x.Equals("/selftest", StringComparison.OrdinalIgnoreCase));
             if (e.Args.Any(x => x.Equals("/cleanup", StringComparison.OrdinalIgnoreCase)))
             {
                 // called by the uninstaller: remove the Windows Task Scheduler entries QDM created
-                try { foreach (var q in Util.Load<DownloadManager.StoreData>("downloads.json").Queues) WinTasks.RemoveNow(q.Id); } catch { }
+                try { foreach (var q in Util.Load<DownloadManager.StoreData>("downloads.json").Queues) SystemTasks.RemoveNow(q.Id); } catch { }
                 Shutdown(); return;
             }
             _mutex = new Mutex(true, "QDM_SingleInstance_Mutex", out bool first);
@@ -54,6 +71,8 @@ namespace QDM
         }
 
         static bool _started;
+        /// <summary>/selftest: start normally, check the main window loaded, exit 0 (used by CI on the installed and portable copies).</summary>
+        public static bool SelfTest;
 
         /// <summary>Startup failed: say so, keep a report the user can send, and exit so no hidden copy stays behind.</summary>
         static void Fatal(Exception ex)
@@ -66,6 +85,7 @@ namespace QDM
                 File.WriteAllText(report, $"QDM {Updater.Current}\r\n{Environment.OSVersion}\r\n{DateTime.Now:u}\r\n\r\n{ex}");
             }
             catch { }
+            if (SelfTest) { Console.WriteLine("QDM selftest FAILED: " + ex); Environment.Exit(1); }
             try
             {
                 MessageBox.Show("QDM could not start / QDM باز نشد\n\n" + Root(ex).Message + "\n\n" + report, "QDM", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -106,7 +126,7 @@ namespace QDM
             Manager = new DownloadManager();
             Manager.ItemCompleted += OnCompleted;
             Manager.ItemFailed += i => { if (Settings.ShowCompleteDialog) Notify(Loc.T("st_Error"), i.FileName + "\n" + i.Error, true); };
-            Manager.ItemStarted += i => { if (Settings.ShowProgressWindow) Dispatcher.BeginInvoke(new Action(() => ProgressWindow.ShowFor(i))); };
+            Manager.ItemStarted += i => { if (Settings.ShowProgressWindow) Dispatcher.BeginInvoke(new Action(() => ProgressWindow.ShowFor(i, false))); };
 
             Bridge.DownloadRequested += OnBrowserDownload;
             Bridge.VideoRequested += r => VideoWindow.Open(r.pageUrl ?? r.url, r);
@@ -120,15 +140,21 @@ namespace QDM
             ClipMonitor.Start();
 
             SetupTray();
-            StartupReg.Apply(Settings.StartWithWindows);
+            Autostart.Apply(Settings.StartWithWindows);
             StartPipeServer();
 
             MainWin = new MainWindow();
             bool tray = e.Args.Any(a => a.Equals("/tray", StringComparison.OrdinalIgnoreCase));
             if (!tray) MainWin.Show();
+            if (SelfTest)
+            {
+                var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+                t.Tick += (_, _) => { t.Stop(); bool ok = MainWin.IsLoaded; try { System.IO.File.WriteAllText(System.IO.Path.Combine(Util.DataDir, "selftest.txt"), ok ? "OK" : "FAILED"); } catch { } Environment.Exit(ok ? 0 : 2); };
+                t.Start();
+            }
             Log.Info($"QDM {Updater.Current.ToString(3)} started");
             HandleArgs(e.Args);
-            WinTasks.Sync(Manager.Queues);
+            SystemTasks.Sync(Manager.Queues);
             _ = Updater.AutoCheckAsync();
         }
 
@@ -329,6 +355,101 @@ namespace QDM
             catch { _tray.Icon = System.Drawing.SystemIcons.Application; }
             _tray.DoubleClick += (_, _) => ShowMain();
             _tray.MouseUp += (_, e) => { if (e.Button == System.Windows.Forms.MouseButtons.Right) Current.Dispatcher.BeginInvoke(ShowTrayMenu); };
+            try
+            {
+                var logo = GetResourceStream(new Uri("pack://application:,,,/Assets/qdm256.png"))?.Stream;
+                if (logo != null) _trayRender = new TrayIconRenderer(logo);
+            }
+            catch { }
+            ProgressWindow.HiddenChanged += () => Current.Dispatcher.BeginInvoke(new Action(UpdateTrayStatus));
+            _trayTimer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
+            _trayTimer.Tick += (_, _) => UpdateTrayStatus();
+            _trayTimer.Start();
+        }
+
+        // ------------------------------------------------------------ 1.2: live tray icon, tooltip and taskbar progress
+        static TrayIconRenderer _trayRender;
+        static System.Windows.Threading.DispatcherTimer _trayTimer;
+        static System.Drawing.Icon _baseIcon;
+        static bool _trayCustom;
+        static string _tipText;
+
+        /// <summary>True while the notification-area icon exists, so a hidden window can always be found again.</summary>
+        public static bool TrayAvailable => _tray != null && _tray.Visible;
+
+        static (double pct, TrayIconRenderer.State state, long speed) Aggregate(IList<DownloadItem> items)
+        {
+            long done = 0, total = 0, speed = 0; bool anyRun = false, anyErr = false;
+            foreach (var i in items)
+            {
+                if (i.TotalSize > 0) { total += i.TotalSize; done += Math.Min(i.Downloaded, i.TotalSize); }
+                if (Manager.IsRunning(i)) { anyRun = true; speed += i.Speed; }
+                if (i.Status == DownloadStatus.Error) anyErr = true;
+            }
+            var st = anyErr ? TrayIconRenderer.State.Error : anyRun ? TrayIconRenderer.State.Running : TrayIconRenderer.State.Paused;
+            return (total > 0 ? done * 100.0 / total : 0, st, speed);
+        }
+
+        static void UpdateTrayStatus()
+        {
+            if (_tray == null || Manager == null) return;
+            try
+            {
+                var hidden = ProgressWindow.HiddenItems;
+                string tip;
+                if (hidden.Count > 0)
+                {
+                    var a = Aggregate(hidden);
+                    tip = "QDM\n" + Loc.F("TrayTipHidden", Loc.Num(hidden.Count), Loc.Digits(((int)a.pct).ToString()), Util.FormatSize(a.speed) + "/s");
+                    if (Settings.TrayProgress && _trayRender != null)
+                    {
+                        _baseIcon ??= _tray.Icon;
+                        int size = Math.Max(16, System.Windows.Forms.SystemInformation.SmallIconSize.Width);
+                        var ic = _trayRender.Render(size, hidden.Count, a.pct, a.state);
+                        if (ic != null) _tray.Icon = ic;
+                        _trayCustom = true;
+                    }
+                    else ResetTrayIcon();
+                }
+                else
+                {
+                    ResetTrayIcon();
+                    tip = Manager.ActiveCount > 0 ? "QDM - Q Download Manager\n" + Loc.F("TrayTipActive", Loc.Num(Manager.ActiveCount), Util.FormatSize(Manager.TotalSpeed) + "/s") : "QDM - Q Download Manager";
+                }
+                if (tip.Length > 127) tip = tip[..127];   // Windows limit for the icon's tooltip
+                if (tip != _tipText) { _tipText = tip; _tray.Text = tip; }
+                UpdateTaskbar();
+            }
+            catch (Exception ex) { Log.Warn("Tray update: " + ex.Message); }
+        }
+
+        static void ResetTrayIcon()
+        {
+            if (!_trayCustom) return;
+            _trayCustom = false;
+            if (_baseIcon != null) _tray.Icon = _baseIcon;
+            _trayRender?.Reset();
+        }
+
+        /// <summary>Overall progress of everything downloading on the QDM taskbar button, like Explorer's copy progress.</summary>
+        static void UpdateTaskbar()
+        {
+            if (MainWin == null) return;
+            var tb = MainWin.TaskbarItemInfo ??= new System.Windows.Shell.TaskbarItemInfo();
+            var active = Manager.Items.Where(i => Manager.IsRunning(i) || ProgressWindow.IsHidden(i) && i.Status != DownloadStatus.Completed).ToList();
+            if (!Settings.TrayProgress || active.Count == 0)
+            {
+                if (tb.ProgressState != System.Windows.Shell.TaskbarItemProgressState.None) tb.ProgressState = System.Windows.Shell.TaskbarItemProgressState.None;
+                return;
+            }
+            var a = Aggregate(active);
+            tb.ProgressState = a.state switch
+            {
+                TrayIconRenderer.State.Error => System.Windows.Shell.TaskbarItemProgressState.Error,
+                TrayIconRenderer.State.Paused => System.Windows.Shell.TaskbarItemProgressState.Paused,
+                _ => a.pct > 0 ? System.Windows.Shell.TaskbarItemProgressState.Normal : System.Windows.Shell.TaskbarItemProgressState.Indeterminate
+            };
+            tb.ProgressValue = a.pct / 100.0;
         }
 
         public static void RefreshTray() { if (_tray != null) BuildTrayMenu(); }
@@ -348,10 +469,11 @@ namespace QDM
                 mi.Click += (_, _) => a();
                 return mi;
             }
-            var m = new System.Windows.Controls.ContextMenu { FlowDirection = Loc.Instance.Flow };
+            var m = new System.Windows.Controls.ContextMenu { FlowDirection = Ui.Flow };
             var open = Mi("TrayOpen", ShowMain, "\uE8A7"); open.FontWeight = FontWeights.SemiBold;
             m.Items.Add(open);
             m.Items.Add(new System.Windows.Controls.Separator());
+            AddHiddenSection(m);
             m.Items.Add(Mi("AddUrl", () => AddUrlWindow.Open(""), "\uE710"));
             m.Items.Add(Mi("ResumeAll", () => Manager.ResumeAll(), "\uE768"));
             m.Items.Add(Mi("StopAll", () => Manager.PauseAll(), "\uE769", Manager.ActiveCount > 0));
@@ -380,9 +502,76 @@ namespace QDM
             var src = PresentationSource.FromVisual(_trayHost);
             double sx = src?.CompositionTarget?.TransformFromDevice.M11 ?? 1, sy = src?.CompositionTarget?.TransformFromDevice.M22 ?? 1;
             m.HorizontalOffset = pt.X * sx; m.VerticalOffset = pt.Y * sy;
-            m.Closed += (_, _) => _trayHost?.Hide();
+            m.Closed += (_, _) => { _trayHost?.Hide(); _menuTimer?.Stop(); };
             _trayMenu = m;
             m.IsOpen = true;
+        }
+
+        // ------------------------------------------------------------ 1.2: hidden downloads inside the tray menu
+        static System.Windows.Threading.DispatcherTimer _menuTimer;
+        static readonly List<(DownloadItem item, System.Windows.Controls.ProgressBar bar, System.Windows.Controls.TextBlock info)> _menuRows = new();
+
+        /// <summary>Up to three hidden downloads right in the menu, the rest in a scrolling submenu. Clicking one
+        /// brings its window back where it was. Nothing is added when no window is hidden.</summary>
+        static void AddHiddenSection(System.Windows.Controls.ContextMenu m)
+        {
+            _menuRows.Clear();
+            var hidden = ProgressWindow.HiddenItems;
+            if (hidden.Count == 0) return;
+            var head = new System.Windows.Controls.DockPanel { LastChildFill = false, MinWidth = 250 };
+            var count = new System.Windows.Controls.TextBlock { Text = Loc.F("HiddenCount", Loc.Num(hidden.Count)), FontSize = 11.5, Foreground = (Brush)Current.FindResource("AccentBrush"), FontWeight = FontWeights.SemiBold };
+            System.Windows.Controls.DockPanel.SetDock(count, System.Windows.Controls.Dock.Right);
+            head.Children.Add(count);
+            head.Children.Add(new System.Windows.Controls.TextBlock { Text = Loc.T("HiddenDownloads"), FontSize = 11.5, Foreground = (Brush)Current.FindResource("TextDimBrush") });
+            m.Items.Add(new System.Windows.Controls.MenuItem { Header = head, IsHitTestVisible = false, Focusable = false, Tag = "" });
+            foreach (var it in hidden.Take(3)) m.Items.Add(HiddenRow(it));
+            if (hidden.Count > 3)
+            {
+                var all = new System.Windows.Controls.MenuItem { Header = Loc.F("AllHidden", Loc.Num(hidden.Count)), Tag = "\uE8FD" };
+                foreach (var it in hidden) all.Items.Add(HiddenRow(it));
+                all.Items.Add(new System.Windows.Controls.Separator());
+                var showAll = new System.Windows.Controls.MenuItem { Header = Loc.T("ShowAllHidden"), Tag = "\uE8A7" };
+                showAll.Click += (_, _) => ProgressWindow.RestoreAll();
+                all.Items.Add(showAll);
+                m.Items.Add(all);
+            }
+            m.Items.Add(new System.Windows.Controls.Separator());
+            _menuTimer ??= new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            _menuTimer.Tick -= MenuTick; _menuTimer.Tick += MenuTick;
+            _menuTimer.Start();
+        }
+
+        static System.Windows.Controls.MenuItem HiddenRow(DownloadItem it)
+        {
+            var name = new System.Windows.Controls.TextBlock { Text = it.FileName, FontSize = 12.5, MaxWidth = 250, TextTrimming = TextTrimming.CharacterEllipsis, FlowDirection = FlowDirection.LeftToRight,
+                HorizontalAlignment = Loc.IsFa ? HorizontalAlignment.Right : HorizontalAlignment.Left };
+            var bar = new System.Windows.Controls.ProgressBar { Height = 4, Maximum = 100, Width = 150, Margin = new Thickness(0, 0, 8, 0), FlowDirection = FlowDirection.LeftToRight, VerticalAlignment = VerticalAlignment.Center };
+            var info = new System.Windows.Controls.TextBlock { FontSize = 10.5, Foreground = (Brush)Current.FindResource("TextDimBrush"), FlowDirection = FlowDirection.LeftToRight, VerticalAlignment = VerticalAlignment.Center };
+            var line = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) };
+            line.Children.Add(bar); line.Children.Add(info);
+            var box = new System.Windows.Controls.StackPanel { MinWidth = 250 };
+            box.Children.Add(name); box.Children.Add(line);
+            var mi = new System.Windows.Controls.MenuItem { Header = box, Tag = KindGlyph(it), ToolTip = it.FileName };
+            mi.Click += (_, _) => ProgressWindow.Restore(it);
+            _menuRows.Add((it, bar, info));
+            FillRow(it, bar, info);
+            return mi;
+        }
+
+        static string KindGlyph(DownloadItem it) => it.Kind == DownloadKind.Video || it.Category == "Video" ? "\uE714"
+            : it.Kind == DownloadKind.Torrent ? "\uE896" : it.Category == "Music" ? "\uE8D6" : it.Category == "Compressed" ? "\uF012" : "\uE8A5";
+
+        static void FillRow(DownloadItem it, System.Windows.Controls.ProgressBar bar, System.Windows.Controls.TextBlock info)
+        {
+            bar.Value = it.Progress;
+            bar.Foreground = (Brush)Current.FindResource(it.Status == DownloadStatus.Error ? "ErrorBrush" : Manager.IsRunning(it) ? "SuccessBrush" : "WarningBrush");
+            info.Text = (it.TotalSize > 0 ? $"{it.Progress:0}%" : Util.FormatSize(it.Downloaded)) + (Manager.IsRunning(it) && it.Speed > 0 ? " · " + Util.FormatSize(it.Speed) + "/s" : it.Status == DownloadStatus.Error ? " · " + Loc.T("st_Error") : "");
+        }
+
+        static void MenuTick(object s, EventArgs e)
+        {
+            if (_trayMenu == null || !_trayMenu.IsOpen) { _menuTimer?.Stop(); return; }
+            foreach (var r in _menuRows) FillRow(r.item, r.bar, r.info);
         }
 
         public static void ExitApp()
@@ -390,7 +579,9 @@ namespace QDM
             _exiting = true;
             try { Manager?.Shutdown(); } catch { }
             try { Bridge.Stop(); } catch { }
+            try { _trayTimer?.Stop(); } catch { }
             if (_tray != null) { _tray.Visible = false; _tray.Dispose(); }
+            try { _trayRender?.Dispose(); } catch { }
             Current.Shutdown();
         }
 

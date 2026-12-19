@@ -8,12 +8,12 @@ Setup, Portable, Extension and `SHA256SUMS.txt` and publishes the release.
 
 ## 2. WinGet
 **First version (manual, once):**
-1. Publish the v1.1.0 release so the installer URL in `manifests/winget/1.1.0/` works.
+1. Publish the v1.2.0 release so the installer URL in `manifests/winget/1.2.0/` works.
 2. Install the tool: `winget install Microsoft.WingetCreate`
 3. Validate locally: `winget validate manifests\winget\1.1.0` and test `winget install --manifest manifests\winget\1.1.0`
 4. Submit: `wingetcreate submit manifests\winget\1.1.0 --token <GitHub PAT>`
    (or fork `microsoft/winget-pkgs`, copy the three files to
-   `manifests/e/EbrahimHamidiMehr/QDM/1.1.0/` and open a pull request).
+   `manifests/e/EbrahimHamidiMehr/QDM/1.2.0/` and open a pull request).
 5. Wait for the automated checks and a moderator review. Then users run `winget install EbrahimHamidiMehr.QDM` or `winget install qdm`.
 
 **Later versions (automatic):** create a classic PAT with `public_repo` scope, save it as secret
@@ -24,7 +24,7 @@ Setup, Portable, Extension and `SHA256SUMS.txt` and publishes the release.
 ## 3. Scoop
 This repository is also a Scoop bucket (`bucket/qdm.json`, portable build; data persists in `Data`).
 ```
-scoop bucket add qdm https://github.com/OWNER/QDM
+scoop bucket add qdm https://github.com/EbrahimHamidiDev/Q-DownloadManager
 scoop install qdm/qdm
 ```
 The Release workflow updates version and hash in `bucket/qdm.json` after each release.

@@ -1,0 +1,140 @@
+name: Desktop (Linux / macOS)
+# QDM for Linux and macOS (Avalonia, src/QDM.Desktop). Separate from release.yml (Windows), which is unchanged.
+# On a tag v* the files are added to the same GitHub Release; workflow_dispatch only uploads artifacts.
+# Manual only (Actions tab > Run workflow). Pick a tag such as v1.2.0 in "Use workflow from" to build, selftest
+# and attach the files to that GitHub Release; pick a branch for a test build that publishes nothing.
+# (Not on tag push, so files you upload to a release yourself are never replaced.)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Engine smoke test (real download, no UI)
+        run: dotnet run -c Release --project tests/QDM.Core.SmokeTest
+
+  linux:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: appimagetool
+        run: |
+          sudo apt-get update && sudo apt-get install -y libfuse2
+          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O /usr/local/bin/appimagetool
+          chmod +x /usr/local/bin/appimagetool
+      - name: Build
+        run: |
+          ver=""; if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then ver="${GITHUB_REF_NAME}"; fi
+          ./build-unix.sh "$ver" linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qdm-linux
+          path: out/unix/*
+
+  macos:
+    needs: test
+    runs-on: macos-latest
+    env:
+      MAC_CERT_B64: ${{ secrets.MAC_CERT_P12_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Signing certificate (optional; without it the app is unsigned)
+        if: env.MAC_CERT_B64 != ''
+        run: |
+          echo "$MAC_CERT_B64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p ci build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p ci build.keychain
+          security import "$RUNNER_TEMP/cert.p12" -k build.keychain -P "${{ secrets.MAC_CERT_PASS }}" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci build.keychain
+          echo "QDM_MAC_IDENTITY=${{ secrets.MAC_SIGN_IDENTITY }}" >> "$GITHUB_ENV"
+          if [ -n "${{ secrets.APPLE_ID }}" ]; then
+            xcrun notarytool store-credentials qdm --apple-id "${{ secrets.APPLE_ID }}" --team-id "${{ secrets.APPLE_TEAM_ID }}" --password "${{ secrets.APPLE_APP_PASSWORD }}"
+            echo "QDM_NOTARY_PROFILE=qdm" >> "$GITHUB_ENV"
+          fi
+      - name: Build
+        run: |
+          ver=""; if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then ver="${GITHUB_REF_NAME}"; fi
+          ./build-unix.sh "$ver" macos
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qdm-macos
+          path: out/unix/*
+
+  # every package is started once on a matching machine: the app opens its main window, then exits 0 (--selftest)
+  selftest-linux:
+    needs: linux
+    strategy:
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, arch: x64 }
+          - { runner: ubuntu-24.04-arm, arch: arm64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: qdm-linux, path: dist }
+      - name: Start QDM
+        run: |
+          sudo apt-get update && sudo apt-get install -y xvfb libice6 libsm6 libfontconfig1
+          mkdir t && tar -xzf dist/QDM-*-linux-${{ matrix.arch }}.tar.gz -C t
+          HOME=$PWD/home xvfb-run -a timeout 120 t/QDM-*-linux-${{ matrix.arch }}/QDM --selftest
+
+  selftest-macos:
+    needs: macos
+    strategy:
+      matrix:
+        include:
+          - { runner: macos-15, arch: arm64 }
+          - { runner: macos-15-intel, arch: x64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: qdm-macos, path: dist }
+      - name: Start QDM from the DMG
+        run: |
+          dmg=$(ls dist/QDM-*-macos-${{ matrix.arch }}.dmg)
+          hdiutil attach "$dmg" -mountpoint /tmp/qdm -nobrowse
+          HOME=$PWD/home /tmp/qdm/QDM.app/Contents/MacOS/QDM --selftest
+          hdiutil detach /tmp/qdm
+      - name: Start QDM from the tar.gz
+        run: |
+          mkdir t && tar -xzf dist/QDM-*-macos-${{ matrix.arch }}.tar.gz -C t
+          HOME=$PWD/home2 t/QDM.app/Contents/MacOS/QDM --selftest
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [selftest-linux, selftest-macos]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.tar.gz
+            dist/*.deb
+            dist/*.rpm
+            dist/*.AppImage
+            dist/*.zip
+            dist/*.dmg
+            dist/SHA256SUMS-unix.txt

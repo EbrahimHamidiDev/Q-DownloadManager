@@ -3,7 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:QDM.Views"
         xmlns:core="clr-namespace:QDM.Core"
-        Title="{Binding [SettingsTitle], Source={x:Static core:Loc.Instance}}" Width="960" Height="680" MinWidth="820" MinHeight="540">
+        xmlns:qc="clr-namespace:QDM.Core;assembly=QDM.Core"
+        Title="{Binding [SettingsTitle], Source={x:Static qc:Loc.Instance}}" Width="960" Height="680" MinWidth="820" MinHeight="540">
     <Window.Resources>
         <Style x:Key="Sec" TargetType="Border" BasedOn="{StaticResource Card}">
             <Setter Property="Margin" Value="0,0,0,14"/>
@@ -12,50 +13,53 @@
     <Grid>
         <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <TabControl x:Name="Tabs" Style="{StaticResource SideTabs}" SelectionChanged="Tabs_SelectionChanged">
-            <TabItem Style="{StaticResource SideTab}" Tag="&#xE80F;" Header="{Binding [tab_General], Source={x:Static core:Loc.Instance}}">
+            <TabItem Style="{StaticResource SideTab}" Tag="&#xE80F;" Header="{Binding [tab_General], Source={x:Static qc:Loc.Instance}}">
                 <StackPanel>
-                    <TextBlock Text="{Binding [tab_General], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H1}" Margin="0,0,0,14"/>
+                    <TextBlock Text="{Binding [tab_General], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H1}" Margin="0,0,0,14"/>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-<CheckBox x:Name="StartWin" Content="{Binding [StartWithWindows], Source={x:Static core:Loc.Instance}}"/>
-<CheckBox x:Name="ToTray" Content="{Binding [MinimizeToTray], Source={x:Static core:Loc.Instance}}"/>
-<CheckBox x:Name="ClipChk" Content="{Binding [MonitorClipboard], Source={x:Static core:Loc.Instance}}"/>
-<CheckBox x:Name="Notif" Content="{Binding [ShowCompleteDialog], Source={x:Static core:Loc.Instance}}"/>
-<CheckBox x:Name="ProgWin" Content="{Binding [ShowProgressWindow], Source={x:Static core:Loc.Instance}}"/>
-<CheckBox x:Name="Sound" Content="{Binding [PlaySound], Source={x:Static core:Loc.Instance}}"/>
+<CheckBox x:Name="StartWin" Content="{Binding [StartWithWindows], Source={x:Static qc:Loc.Instance}}"/>
+<CheckBox x:Name="ToTray" Content="{Binding [MinimizeToTray], Source={x:Static qc:Loc.Instance}}"/>
+<CheckBox x:Name="ClipChk" Content="{Binding [MonitorClipboard], Source={x:Static qc:Loc.Instance}}"/>
+<CheckBox x:Name="Notif" Content="{Binding [ShowCompleteDialog], Source={x:Static qc:Loc.Instance}}"/>
+<CheckBox x:Name="ProgWin" Content="{Binding [ShowProgressWindow], Source={x:Static qc:Loc.Instance}}"/>
+<CheckBox x:Name="StartHiddenChk" Content="{Binding [StartHidden], Source={x:Static qc:Loc.Instance}}"/>
+<CheckBox x:Name="TrayProgChk" Content="{Binding [TrayProgressOpt], Source={x:Static qc:Loc.Instance}}"/>
+<CheckBox x:Name="SleepChk" Content="{Binding [PreventSleepOpt], Source={x:Static qc:Loc.Instance}}"/>
+<CheckBox x:Name="Sound" Content="{Binding [PlaySound], Source={x:Static qc:Loc.Instance}}"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-<TextBlock Text="{Binding [DuplicateAction], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+<TextBlock Text="{Binding [DuplicateAction], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
 <ComboBox x:Name="DupBox" Width="260" HorizontalAlignment="Left"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
             </TabItem>
-            <TabItem Style="{StaticResource SideTab}" Tag="&#xE790;" Header="{Binding [tab_Appearance], Source={x:Static core:Loc.Instance}}">
+            <TabItem Style="{StaticResource SideTab}" Tag="&#xE790;" Header="{Binding [tab_Appearance], Source={x:Static qc:Loc.Instance}}">
                 <StackPanel>
-                    <TextBlock Text="{Binding [tab_Appearance], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H1}" Margin="0,0,0,14"/>
+                    <TextBlock Text="{Binding [tab_Appearance], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H1}" Margin="0,0,0,14"/>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-<TextBlock Text="{Binding [ThemeChoose], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H2}"/>
-<TextBlock Text="{Binding [ThemeHint], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Dim}" Margin="0,-4,0,12" TextWrapping="Wrap"/>
+<TextBlock Text="{Binding [ThemeChoose], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H2}"/>
+<TextBlock Text="{Binding [ThemeHint], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Dim}" Margin="0,-4,0,12" TextWrapping="Wrap"/>
 <WrapPanel x:Name="ThemePanel"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-<TextBlock Text="{Binding [AccentColor], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H2}"/>
+<TextBlock Text="{Binding [AccentColor], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H2}"/>
 <WrapPanel x:Name="AccentPanel"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-<CheckBox x:Name="AnimChk" Content="{Binding [Animations], Source={x:Static core:Loc.Instance}}"/>
-<CheckBox x:Name="CatsChk" Content="{Binding [ShowCategoriesPanel], Source={x:Static core:Loc.Instance}}"/>
-<CheckBox x:Name="SegMapChk" Content="{Binding [ShowSegmentMap], Source={x:Static core:Loc.Instance}}"/>
-<CheckBox x:Name="GraphChk" Content="{Binding [ShowSpeedGraph], Source={x:Static core:Loc.Instance}}"/>
-<TextBlock Text="{Binding [Language], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,12,2,5"/>
+<CheckBox x:Name="AnimChk" Content="{Binding [Animations], Source={x:Static qc:Loc.Instance}}"/>
+<CheckBox x:Name="CatsChk" Content="{Binding [ShowCategoriesPanel], Source={x:Static qc:Loc.Instance}}"/>
+<CheckBox x:Name="SegMapChk" Content="{Binding [ShowSegmentMap], Source={x:Static qc:Loc.Instance}}"/>
+<CheckBox x:Name="GraphChk" Content="{Binding [ShowSpeedGraph], Source={x:Static qc:Loc.Instance}}"/>
+<TextBlock Text="{Binding [Language], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,12,2,5"/>
 <StackPanel Orientation="Horizontal">
     <RadioButton x:Name="LangFa" Content="فارسی" GroupName="lang" Margin="0,0,24,0"/>
     <RadioButton x:Name="LangEn" Content="English" GroupName="lang"/>
@@ -64,24 +68,24 @@
                     </Border>
                 </StackPanel>
             </TabItem>
-            <TabItem Style="{StaticResource SideTab}" Tag="&#xE968;" Header="{Binding [tab_Connection], Source={x:Static core:Loc.Instance}}">
+            <TabItem Style="{StaticResource SideTab}" Tag="&#xE968;" Header="{Binding [tab_Connection], Source={x:Static qc:Loc.Instance}}">
                 <StackPanel>
-                    <TextBlock Text="{Binding [tab_Connection], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H1}" Margin="0,0,0,14"/>
+                    <TextBlock Text="{Binding [tab_Connection], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H1}" Margin="0,0,0,14"/>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
 <Grid>
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
-    <StackPanel><TextBlock Text="{Binding [DefaultConnections], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><ComboBox x:Name="ConnBox"/></StackPanel>
-    <StackPanel Grid.Column="2"><TextBlock Text="{Binding [MaxConcurrent], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><ComboBox x:Name="MaxBox"/></StackPanel>
-    <StackPanel Grid.Column="4"><TextBlock Text="{Binding [RetryCount], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="RetryBox"/></StackPanel>
+    <StackPanel><TextBlock Text="{Binding [DefaultConnections], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/><ComboBox x:Name="ConnBox"/></StackPanel>
+    <StackPanel Grid.Column="2"><TextBlock Text="{Binding [MaxConcurrent], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/><ComboBox x:Name="MaxBox"/></StackPanel>
+    <StackPanel Grid.Column="4"><TextBlock Text="{Binding [RetryCount], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="RetryBox"/></StackPanel>
 </Grid>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-                            <CheckBox x:Name="LimitCheck" Content="{Binding [SpeedLimiter], Source={x:Static core:Loc.Instance}}" FontWeight="SemiBold"/>
+                            <CheckBox x:Name="LimitCheck" Content="{Binding [SpeedLimiter], Source={x:Static qc:Loc.Instance}}" FontWeight="SemiBold"/>
                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0" IsEnabled="{Binding IsChecked, ElementName=LimitCheck}">
-                                <TextBlock Text="{Binding [SpeedKB], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding [SpeedKB], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                 <TextBox x:Name="LimitBox" Width="120"/>
                                 <Slider x:Name="LimitSlider" Width="240" Minimum="16" Maximum="20480" Margin="14,0" VerticalAlignment="Center" ValueChanged="LimitSlider_Changed"/>
                             </StackPanel>
@@ -89,60 +93,60 @@
                     </Border>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-                            <CheckBox x:Name="QuotaCheck" Content="{Binding [QuotaEnable], Source={x:Static core:Loc.Instance}}" FontWeight="SemiBold"/>
+                            <CheckBox x:Name="QuotaCheck" Content="{Binding [QuotaEnable], Source={x:Static qc:Loc.Instance}}" FontWeight="SemiBold"/>
                             <StackPanel Orientation="Horizontal" Margin="0,8,0,6" IsEnabled="{Binding IsChecked, ElementName=QuotaCheck}">
-                                <TextBlock Text="{Binding [QuotaMB], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="{Binding [QuotaMB], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <TextBox x:Name="QuotaMB" Width="110"/>
-                                <TextBlock Text="{Binding [QuotaHours], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="14,0,8,0"/>
+                                <TextBlock Text="{Binding [QuotaHours], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="14,0,8,0"/>
                                 <TextBox x:Name="QuotaHours" Width="80"/>
-                                <Button Content="{Binding [ResetQuota], Source={x:Static core:Loc.Instance}}" Margin="14,0,0,0" Click="ResetQuota_Click"/>
+                                <Button Content="{Binding [ResetQuota], Source={x:Static qc:Loc.Instance}}" Margin="14,0,0,0" Click="ResetQuota_Click"/>
                             </StackPanel>
                             <TextBlock x:Name="QuotaUsed" Style="{StaticResource Dim}"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-<TextBlock Text="{Binding [tab_Proxy], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H2}"/>
-<RadioButton x:Name="PxNone" Content="{Binding [ProxyNone], Source={x:Static core:Loc.Instance}}" GroupName="px"/>
-                            <RadioButton x:Name="PxSys" Content="{Binding [ProxySystem], Source={x:Static core:Loc.Instance}}" GroupName="px"/>
+<TextBlock Text="{Binding [tab_Proxy], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H2}"/>
+<RadioButton x:Name="PxNone" Content="{Binding [ProxyNone], Source={x:Static qc:Loc.Instance}}" GroupName="px"/>
+                            <RadioButton x:Name="PxSys" Content="{Binding [ProxySystem], Source={x:Static qc:Loc.Instance}}" GroupName="px"/>
                             <TextBlock x:Name="PxDetected" Style="{StaticResource Dim}" FontSize="12" Margin="28,0,0,6" TextWrapping="Wrap"/>
-                            <RadioButton x:Name="PxHttp" Content="{Binding [ProxyHttp], Source={x:Static core:Loc.Instance}}" GroupName="px"/>
-                            <RadioButton x:Name="PxSocks" Content="{Binding [ProxySocks], Source={x:Static core:Loc.Instance}}" GroupName="px"/>
+                            <RadioButton x:Name="PxHttp" Content="{Binding [ProxyHttp], Source={x:Static qc:Loc.Instance}}" GroupName="px"/>
+                            <RadioButton x:Name="PxSocks" Content="{Binding [ProxySocks], Source={x:Static qc:Loc.Instance}}" GroupName="px"/>
                             <Grid Margin="0,12,0,0">
                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="110"/></Grid.ColumnDefinitions>
-                                <StackPanel><TextBlock Text="{Binding [Host], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="PxHost"/></StackPanel>
-                                <StackPanel Grid.Column="2"><TextBlock Text="{Binding [Port], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="PxPort"/></StackPanel>
+                                <StackPanel><TextBlock Text="{Binding [Host], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="PxHost"/></StackPanel>
+                                <StackPanel Grid.Column="2"><TextBlock Text="{Binding [Port], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="PxPort"/></StackPanel>
                             </Grid>
                             <Grid Margin="0,10,0,0">
                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
-                                <StackPanel><TextBlock Text="{Binding [Username], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="PxUser"/></StackPanel>
-                                <StackPanel Grid.Column="2"><TextBlock Text="{Binding [Password], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><PasswordBox x:Name="PxPass"/></StackPanel>
+                                <StackPanel><TextBlock Text="{Binding [Username], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="PxUser"/></StackPanel>
+                                <StackPanel Grid.Column="2"><TextBlock Text="{Binding [Password], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/><PasswordBox x:Name="PxPass"/></StackPanel>
                             </Grid>
                             <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                                <Button Content="{Binding [TestProxy], Source={x:Static core:Loc.Instance}}" Click="TestProxy_Click"/>
-                                <Button Content="{Binding [DetectVpn], Source={x:Static core:Loc.Instance}}" Click="DetectVpn_Click" Margin="8,0,0,0"/>
+                                <Button Content="{Binding [TestProxy], Source={x:Static qc:Loc.Instance}}" Click="TestProxy_Click"/>
+                                <Button Content="{Binding [DetectVpn], Source={x:Static qc:Loc.Instance}}" Click="DetectVpn_Click" Margin="8,0,0,0"/>
                                 <TextBlock x:Name="PxResult" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="12,0" TextWrapping="Wrap" MaxWidth="380"/>
                             </StackPanel>
-                            <CheckBox x:Name="AutoVpnChk" Content="{Binding [AutoVpnProxy], Source={x:Static core:Loc.Instance}}" Margin="0,12,0,0"/>
+                            <CheckBox x:Name="AutoVpnChk" Content="{Binding [AutoVpnProxy], Source={x:Static qc:Loc.Instance}}" Margin="0,12,0,0"/>
 
                         </StackPanel>
                     </Border>
                 </StackPanel>
             </TabItem>
-            <TabItem Style="{StaticResource SideTab}" Tag="&#xE8B7;" Header="{Binding [tab_Files], Source={x:Static core:Loc.Instance}}">
+            <TabItem Style="{StaticResource SideTab}" Tag="&#xE8B7;" Header="{Binding [tab_Files], Source={x:Static qc:Loc.Instance}}">
                 <StackPanel>
-                    <TextBlock Text="{Binding [tab_Files], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H1}" Margin="0,0,0,14"/>
+                    <TextBlock Text="{Binding [tab_Files], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H1}" Margin="0,0,0,14"/>
 
                     
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-                            <TextBlock Text="{Binding [DefaultFolder], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+                            <TextBlock Text="{Binding [DefaultFolder], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <TextBox x:Name="FolderBox"/>
-                                <Button Grid.Column="1" Margin="8,0,0,0" Content="{Binding [Browse], Source={x:Static core:Loc.Instance}}" Click="Browse_Click"/>
+                                <Button Grid.Column="1" Margin="8,0,0,0" Content="{Binding [Browse], Source={x:Static qc:Loc.Instance}}" Click="Browse_Click"/>
                             </Grid>
-                            <CheckBox x:Name="CatFolders" Content="{Binding [UseCategoryFolders], Source={x:Static core:Loc.Instance}}" Margin="0,12,0,0"/>
+                            <CheckBox x:Name="CatFolders" Content="{Binding [UseCategoryFolders], Source={x:Static qc:Loc.Instance}}" Margin="0,12,0,0"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Sec}" Padding="6">
@@ -157,22 +161,22 @@
                 
                 </StackPanel>
             </TabItem>
-            <TabItem Style="{StaticResource SideTab}" Tag="&#xE774;" Header="{Binding [tab_Browser], Source={x:Static core:Loc.Instance}}">
+            <TabItem Style="{StaticResource SideTab}" Tag="&#xE774;" Header="{Binding [tab_Browser], Source={x:Static qc:Loc.Instance}}">
                 <StackPanel>
-                    <TextBlock Text="{Binding [tab_Browser], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H1}" Margin="0,0,0,14"/>
+                    <TextBlock Text="{Binding [tab_Browser], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H1}" Margin="0,0,0,14"/>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-<TextBlock Text="{Binding [InstallExtension], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H2}"/>
-                            <TextBlock Text="{Binding [ExtHelp], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+<TextBlock Text="{Binding [InstallExtension], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H2}"/>
+                            <TextBlock Text="{Binding [ExtHelp], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,0,0,12"/>
                             <WrapPanel>
-                                <Button Click="ExtChrome_Click" Margin="0,0,8,8"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE774;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" Foreground="{DynamicResource AccentBrush}"/><TextBlock Text="{Binding [ExtChrome], Source={x:Static core:Loc.Instance}}"/></StackPanel></Button>
-                                <Button Click="ExtEdge_Click" Margin="0,0,8,8"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE774;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" Foreground="{DynamicResource AccentBrush}"/><TextBlock Text="{Binding [ExtEdge], Source={x:Static core:Loc.Instance}}"/></StackPanel></Button>
-                                <Button Click="ExtFirefox_Click" Margin="0,0,8,8"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE774;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" Foreground="{DynamicResource AccentBrush}"/><TextBlock Text="{Binding [ExtFirefox], Source={x:Static core:Loc.Instance}}"/></StackPanel></Button>
+                                <Button Click="ExtChrome_Click" Margin="0,0,8,8"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE774;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" Foreground="{DynamicResource AccentBrush}"/><TextBlock Text="{Binding [ExtChrome], Source={x:Static qc:Loc.Instance}}"/></StackPanel></Button>
+                                <Button Click="ExtEdge_Click" Margin="0,0,8,8"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE774;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" Foreground="{DynamicResource AccentBrush}"/><TextBlock Text="{Binding [ExtEdge], Source={x:Static qc:Loc.Instance}}"/></StackPanel></Button>
+                                <Button Click="ExtFirefox_Click" Margin="0,0,8,8"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE774;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" Foreground="{DynamicResource AccentBrush}"/><TextBlock Text="{Binding [ExtFirefox], Source={x:Static qc:Loc.Instance}}"/></StackPanel></Button>
                             </WrapPanel>
-                            <TextBlock Text="{Binding [BridgeToken], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,10,2,4"/>
-                            <TextBlock Text="{Binding [PairHint], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="2,0,2,6"/>
+                            <TextBlock Text="{Binding [BridgeToken], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,10,2,4"/>
+                            <TextBlock Text="{Binding [PairHint], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="2,0,2,6"/>
                             <DockPanel>
-                                <Button x:Name="UnpairBtn" DockPanel.Dock="Right" Click="Unpair_Click" Content="{Binding [UnpairAll], Source={x:Static core:Loc.Instance}}" VerticalAlignment="Top"/>
+                                <Button x:Name="UnpairBtn" DockPanel.Dock="Right" Click="Unpair_Click" Content="{Binding [UnpairAll], Source={x:Static qc:Loc.Instance}}" VerticalAlignment="Top"/>
                                 <TextBlock x:Name="PairedList" TextWrapping="Wrap" VerticalAlignment="Center" Margin="2,0,12,0"/>
                             </DockPanel>
 
@@ -180,25 +184,25 @@
                     </Border>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-<CheckBox x:Name="BrowserOn" Content="{Binding [BrowserIntegration], Source={x:Static core:Loc.Instance}}" FontWeight="SemiBold"/>
-                            <CheckBox x:Name="VideoBtn" Content="{Binding [ShowVideoButton], Source={x:Static core:Loc.Instance}}"/>
-                            <TextBlock Text="{Binding [CaptureTypes], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,10,2,5"/>
+<CheckBox x:Name="BrowserOn" Content="{Binding [BrowserIntegration], Source={x:Static qc:Loc.Instance}}" FontWeight="SemiBold"/>
+                            <CheckBox x:Name="VideoBtn" Content="{Binding [ShowVideoButton], Source={x:Static qc:Loc.Instance}}"/>
+                            <TextBlock Text="{Binding [CaptureTypes], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,10,2,5"/>
                             <TextBox x:Name="CaptureBox" Height="64" TextWrapping="Wrap" AcceptsReturn="False" VerticalContentAlignment="Top"/>
-                            <TextBlock Text="{Binding [SiteExceptions], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,12,2,5"/>
+                            <TextBlock Text="{Binding [SiteExceptions], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,12,2,5"/>
                             <TextBox x:Name="ExceptBox" Height="80" AcceptsReturn="True" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
-<TextBlock Text="{Binding [MinCapture], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,12,2,5"/>
+<TextBlock Text="{Binding [MinCapture], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,12,2,5"/>
 <TextBox x:Name="MinCapBox" Width="160" HorizontalAlignment="Left"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-<TextBlock Text="{Binding [tab_Sites], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H2}"/>
+<TextBlock Text="{Binding [tab_Sites], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H2}"/>
 <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition Width="160"/><ColumnDefinition Width="10"/><ColumnDefinition Width="160"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <StackPanel><TextBlock Text="{Binding [SitePattern], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="SiteBox"/></StackPanel>
-                                <StackPanel Grid.Column="2"><TextBlock Text="{Binding [Username], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="SiteUser"/></StackPanel>
-                                <StackPanel Grid.Column="4"><TextBlock Text="{Binding [Password], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><PasswordBox x:Name="SitePass"/></StackPanel>
-                                <Button Grid.Column="5" Style="{StaticResource PrimaryBtn}" Content="{Binding [Add], Source={x:Static core:Loc.Instance}}" Margin="10,0,0,0" VerticalAlignment="Bottom" Click="AddSite_Click"/>
+                                <StackPanel><TextBlock Text="{Binding [SitePattern], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="SiteBox"/></StackPanel>
+                                <StackPanel Grid.Column="2"><TextBlock Text="{Binding [Username], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="SiteUser"/></StackPanel>
+                                <StackPanel Grid.Column="4"><TextBlock Text="{Binding [Password], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/><PasswordBox x:Name="SitePass"/></StackPanel>
+                                <Button Grid.Column="5" Style="{StaticResource PrimaryBtn}" Content="{Binding [Add], Source={x:Static qc:Loc.Instance}}" Margin="10,0,0,0" VerticalAlignment="Bottom" Click="AddSite_Click"/>
                             </Grid>
                             <ListBox x:Name="SiteList" Margin="0,14,0,0" MinHeight="160" ItemContainerStyle="{StaticResource NavItem}">
                                 <ListBox.ItemTemplate>
@@ -211,43 +215,43 @@
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
-                            <Button Content="{Binding [Remove], Source={x:Static core:Loc.Instance}}" HorizontalAlignment="Left" Margin="0,10,0,0" Click="RemoveSite_Click"/>
+                            <Button Content="{Binding [Remove], Source={x:Static qc:Loc.Instance}}" HorizontalAlignment="Left" Margin="0,10,0,0" Click="RemoveSite_Click"/>
 
                         </StackPanel>
                     </Border>
                 </StackPanel>
             </TabItem>
-            <TabItem Style="{StaticResource SideTab}" Tag="&#xE9E9;" Header="{Binding [tab_Advanced], Source={x:Static core:Loc.Instance}}">
+            <TabItem Style="{StaticResource SideTab}" Tag="&#xE9E9;" Header="{Binding [tab_Advanced], Source={x:Static qc:Loc.Instance}}">
                 <StackPanel>
-                    <TextBlock Text="{Binding [tab_Advanced], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H1}" Margin="0,0,0,14"/>
+                    <TextBlock Text="{Binding [tab_Advanced], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H1}" Margin="0,0,0,14"/>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-<TextBlock Text="{Binding [AdvConnection], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H2}"/>
-<TextBlock Text="{Binding [AutoHint], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Dim}" Margin="0,-4,0,10" TextWrapping="Wrap"/>
+<TextBlock Text="{Binding [AdvConnection], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H2}"/>
+<TextBlock Text="{Binding [AutoHint], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Dim}" Margin="0,-4,0,10" TextWrapping="Wrap"/>
 <Grid>
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
-    <StackPanel><TextBlock Text="{Binding [Timeout], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="TimeoutBox"/></StackPanel>
-    <StackPanel Grid.Column="2"><TextBlock Text="{Binding [RetryDelay], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="DelayBox"/></StackPanel>
+    <StackPanel><TextBlock Text="{Binding [Timeout], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="TimeoutBox"/></StackPanel>
+    <StackPanel Grid.Column="2"><TextBlock Text="{Binding [RetryDelay], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="DelayBox"/></StackPanel>
 </Grid>
-<TextBlock Text="{Binding [UserAgent], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,12,2,5"/>
+<TextBlock Text="{Binding [UserAgent], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,12,2,5"/>
 <TextBox x:Name="UaBox"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-<TextBlock Text="{Binding [tab_Antivirus], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H2}"/>
-<CheckBox x:Name="AvOn" Content="{Binding [AvEnable], Source={x:Static core:Loc.Instance}}" FontWeight="SemiBold"/>
+<TextBlock Text="{Binding [tab_Antivirus], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H2}"/>
+<CheckBox x:Name="AvOn" Content="{Binding [AvEnable], Source={x:Static qc:Loc.Instance}}" FontWeight="SemiBold"/>
                             <StackPanel IsEnabled="{Binding IsChecked, ElementName=AvOn}" Margin="0,8,0,0">
-                                <RadioButton x:Name="AvDef" Content="{Binding [AvDefender], Source={x:Static core:Loc.Instance}}" GroupName="av"/>
-                                <RadioButton x:Name="AvCustom" Content="{Binding [AvCustom], Source={x:Static core:Loc.Instance}}" GroupName="av"/>
+                                <RadioButton x:Name="AvDef" Content="{Binding [AvDefender], Source={x:Static qc:Loc.Instance}}" GroupName="av"/>
+                                <RadioButton x:Name="AvCustom" Content="{Binding [AvCustom], Source={x:Static qc:Loc.Instance}}" GroupName="av"/>
                                 <Grid Margin="0,8,0,0" IsEnabled="{Binding IsChecked, ElementName=AvCustom}">
                                     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                     <TextBox x:Name="AvPath"/>
-                                    <Button Grid.Column="1" Margin="8,0,0,0" Content="{Binding [Browse], Source={x:Static core:Loc.Instance}}" Click="AvBrowse_Click"/>
+                                    <Button Grid.Column="1" Margin="8,0,0,0" Content="{Binding [Browse], Source={x:Static qc:Loc.Instance}}" Click="AvBrowse_Click"/>
                                 </Grid>
-                                <TextBlock Text="{Binding [AvArgs], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,10,2,5"/>
+                                <TextBlock Text="{Binding [AvArgs], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,10,2,5"/>
                                 <TextBox x:Name="AvArgs" IsEnabled="{Binding IsChecked, ElementName=AvCustom}"/>
-                                <TextBlock Text="{Binding [AvTypes], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,10,2,5"/>
+                                <TextBlock Text="{Binding [AvTypes], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,10,2,5"/>
                                 <TextBox x:Name="AvTypes"/>
                             </StackPanel>
 
@@ -255,39 +259,39 @@
                     </Border>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-<TextBlock Text="{Binding [tab_Video], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H2}"/>
+<TextBlock Text="{Binding [tab_Video], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H2}"/>
 <TextBlock x:Name="YtStatus" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,0,0,10"/>
 <StackPanel Orientation="Horizontal">
-    <Button x:Name="YtBtn" Content="{Binding [YtDlpUpdate], Source={x:Static core:Loc.Instance}}" Click="YtDlp_Click"/>
-    <Button x:Name="FfBtn" Content="{Binding [FfmpegRepair], Source={x:Static core:Loc.Instance}}" Click="Ffmpeg_Click" Margin="8,0,0,0"/>
-    <Button x:Name="DenoBtn" Content="{Binding [DenoInstall], Source={x:Static core:Loc.Instance}}" Click="Deno_Click" Margin="8,0,0,0"/>
+    <Button x:Name="YtBtn" Content="{Binding [YtDlpUpdate], Source={x:Static qc:Loc.Instance}}" Click="YtDlp_Click"/>
+    <Button x:Name="FfBtn" Content="{Binding [FfmpegRepair], Source={x:Static qc:Loc.Instance}}" Click="Ffmpeg_Click" Margin="8,0,0,0"/>
+    <Button x:Name="DenoBtn" Content="{Binding [DenoInstall], Source={x:Static qc:Loc.Instance}}" Click="Deno_Click" Margin="8,0,0,0"/>
     <ProgressBar x:Name="ToolProg" Width="140" Maximum="100" Visibility="Collapsed" VerticalAlignment="Center" Margin="12,0,0,0"/>
 </StackPanel>
-<CheckBox x:Name="Ipv4Chk" Content="{Binding [VideoIPv4], Source={x:Static core:Loc.Instance}}" Margin="0,12,0,0"/>
-<TextBlock Text="{Binding [VideoCookies], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,10,2,5"/>
+<CheckBox x:Name="Ipv4Chk" Content="{Binding [VideoIPv4], Source={x:Static qc:Loc.Instance}}" Margin="0,12,0,0"/>
+<TextBlock Text="{Binding [VideoCookies], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}" Margin="2,10,2,5"/>
 <ComboBox x:Name="CookieBox" Width="280" HorizontalAlignment="Left"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-<TextBlock Text="{Binding [TorrentSection], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H2}"/>
-<CheckBox x:Name="TorSeedChk" Content="{Binding [TorrentSeed], Source={x:Static core:Loc.Instance}}"/>
-<CheckBox x:Name="TorDhtChk" Content="{Binding [TorrentDht], Source={x:Static core:Loc.Instance}}" Margin="0,6,0,0"/>
-<CheckBox x:Name="TorEncChk" Content="{Binding [TorrentEnc], Source={x:Static core:Loc.Instance}}" Margin="0,6,0,0"/>
+<TextBlock Text="{Binding [TorrentSection], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H2}"/>
+<CheckBox x:Name="TorSeedChk" Content="{Binding [TorrentSeed], Source={x:Static qc:Loc.Instance}}"/>
+<CheckBox x:Name="TorDhtChk" Content="{Binding [TorrentDht], Source={x:Static qc:Loc.Instance}}" Margin="0,6,0,0"/>
+<CheckBox x:Name="TorEncChk" Content="{Binding [TorrentEnc], Source={x:Static qc:Loc.Instance}}" Margin="0,6,0,0"/>
 <Grid Margin="0,10,0,0">
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
-    <StackPanel><TextBlock Text="{Binding [TorrentUpload], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="TorUpBox"/></StackPanel>
-    <StackPanel Grid.Column="2"><TextBlock Text="{Binding [TorrentPort], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="TorPortBox"/></StackPanel>
+    <StackPanel><TextBlock Text="{Binding [TorrentUpload], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="TorUpBox"/></StackPanel>
+    <StackPanel Grid.Column="2"><TextBlock Text="{Binding [TorrentPort], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/><TextBox x:Name="TorPortBox"/></StackPanel>
 </Grid>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Sec}">
                         <StackPanel>
-<TextBlock Text="{Binding [tab_Updates], Source={x:Static core:Loc.Instance}}" Style="{StaticResource H2}"/>
+<TextBlock Text="{Binding [tab_Updates], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource H2}"/>
 <TextBlock x:Name="VerText" Style="{StaticResource Dim}" Margin="0,0,0,8"/>
-<CheckBox x:Name="AutoUpd" Content="{Binding [AutoUpdate], Source={x:Static core:Loc.Instance}}"/>
+<CheckBox x:Name="AutoUpd" Content="{Binding [AutoUpdate], Source={x:Static qc:Loc.Instance}}"/>
 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-    <Button Content="{Binding [CheckNow], Source={x:Static core:Loc.Instance}}" Click="CheckUpdate_Click"/>
+    <Button Content="{Binding [CheckNow], Source={x:Static qc:Loc.Instance}}" Click="CheckUpdate_Click"/>
     <TextBlock x:Name="UpdResult" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="12,0" TextWrapping="Wrap" MaxWidth="420"/>
 </StackPanel>
                         </StackPanel>
@@ -295,8 +299,8 @@
                     <StackPanel Orientation="Horizontal" Margin="4,6,0,0">
                         <Image Source="/Assets/qdm256.png" Width="40" Height="40" Margin="0,0,12,0"/>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding [AppName], Source={x:Static core:Loc.Instance}}" FontWeight="SemiBold"/>
-                            <TextBlock Text="{Binding [AboutText], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Dim}" TextWrapping="Wrap" MaxWidth="520" Margin="0,2,0,0"/>
+                            <TextBlock Text="{Binding [AppName], Source={x:Static qc:Loc.Instance}}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding [AboutText], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Dim}" TextWrapping="Wrap" MaxWidth="520" Margin="0,2,0,0"/>
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
@@ -305,8 +309,8 @@
 
         <Border Grid.Row="1" Background="{DynamicResource BgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,10">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Style="{StaticResource PrimaryBtn}" Content="{Binding [Save], Source={x:Static core:Loc.Instance}}" MinWidth="110" IsDefault="True" Click="Save_Click"/>
-                <Button Content="{Binding [Cancel], Source={x:Static core:Loc.Instance}}" IsCancel="True" MinWidth="90" Margin="8,0,0,0"/>
+                <Button Style="{StaticResource PrimaryBtn}" Content="{Binding [Save], Source={x:Static qc:Loc.Instance}}" MinWidth="110" IsDefault="True" Click="Save_Click"/>
+                <Button Content="{Binding [Cancel], Source={x:Static qc:Loc.Instance}}" IsCancel="True" MinWidth="90" Margin="8,0,0,0"/>
             </StackPanel>
         </Border>
     </Grid>

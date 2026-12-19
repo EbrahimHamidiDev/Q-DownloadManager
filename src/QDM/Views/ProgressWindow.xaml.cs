@@ -33,17 +33,60 @@ namespace QDM.Views
         private bool _loading = true;
         private ToolTip _segTip;
 
-        public static void ShowFor(DownloadItem item)
+        /// <summary>Opens (or brings back) the download window. <paramref name="user"/> is false when the engine opens it
+        /// on its own (a download starting or resuming): a window the user hid stays hidden then, and with
+        /// "start new download windows hidden" a new window starts hidden.</summary>
+        public static void ShowFor(DownloadItem item, bool user = true)
         {
             if (item == null) return;
             if (Opened.TryGetValue(item.Id, out var w))
             {
+                if (w._hidden) { if (user) w.RestoreFromHide(); return; }
                 if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
                 w.Activate(); return;
             }
             w = new ProgressWindow(item);
             Opened[item.Id] = w;
-            w.Show();
+            if (!user && App.Settings.StartDownloadWindowsHidden && App.TrayAvailable) { w._hidden = true; w._order = ++_hideSeq; HiddenChanged?.Invoke(); }
+            else w.Show();
+        }
+
+        // ---------------------------------------------------------------- hide: the window goes away, the download keeps going
+        static long _hideSeq;
+        bool _hidden;
+        long _order;
+        double? _hideLeft, _hideTop;
+        /// <summary>Raised whenever a download window is hidden, brought back or closed.</summary>
+        public static event Action HiddenChanged;
+        /// <summary>Downloads whose window is hidden, most recently hidden first.</summary>
+        public static List<DownloadItem> HiddenItems => Opened.Values.Where(w => w._hidden).OrderByDescending(w => w._order).Select(w => w._item).ToList();
+        public static bool IsHidden(DownloadItem item) => item != null && Opened.TryGetValue(item.Id, out var w) && w._hidden;
+        public static void Restore(DownloadItem item) { if (item != null && Opened.TryGetValue(item.Id, out var w)) w.RestoreFromHide(); }
+        public static void RestoreAll() { foreach (var w in Opened.Values.Where(x => x._hidden).ToList()) w.RestoreFromHide(); }
+
+        void HideBtn_Click(object s, RoutedEventArgs e) => HideToTray();
+        void Min_Click(object s, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+        void Close_Click(object s, RoutedEventArgs e) => Close();   // same as the old system X: closes the window, the download keeps going
+
+        void HideToTray()
+        {
+            // no notification-area icon (Explorer not running): minimise instead so the window is never lost
+            if (!App.TrayAvailable) { WindowState = WindowState.Minimized; return; }
+            if (WindowState == WindowState.Normal) { _hideLeft = Left; _hideTop = Top; }
+            _hidden = true; _order = ++_hideSeq;
+            Hide();
+            HiddenChanged?.Invoke();
+        }
+
+        void RestoreFromHide()
+        {
+            bool was = _hidden;
+            _hidden = false;
+            if (_hideLeft != null) { WindowStartupLocation = WindowStartupLocation.Manual; Left = _hideLeft.Value; Top = _hideTop.Value; }
+            Show();
+            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            Activate(); Topmost = true; Topmost = false;
+            if (was) HiddenChanged?.Invoke();
         }
 
         /// <summary>Settings › Appearance can hide the parts map and the speed graph.</summary>
@@ -78,7 +121,8 @@ namespace QDM.Views
             App.Manager.AfterAllChanged += SyncAfter;
             _t.Tick += (_, _) => Refresh();
             _t.Start();
-            Closed += (_, _) => { _t.Stop(); Opened.Remove(item.Id); App.Manager.AfterAllChanged -= SyncAfter; };
+            Closed += (_, _) => { _t.Stop(); Opened.Remove(item.Id); App.Manager.AfterAllChanged -= SyncAfter; if (_hidden) { _hidden = false; HiddenChanged?.Invoke(); } };
+            HideBtn.ToolTip = Loc.T("HideTip");
             Loaded += (_, _) => { _loading = false; Refresh(); StartShine(); };
             SegCanvas.SizeChanged += (_, _) => { if (Details.Visibility == Visibility.Visible) DrawSegments(); };
             Graph.SizeChanged += (_, _) => { if (Details.Visibility == Visibility.Visible) DrawGraph(); };
@@ -108,6 +152,14 @@ namespace QDM.Views
             bool done = it.Status == DownloadStatus.Completed;
             bool running = App.Manager.IsRunning(it);
             Title = (it.TotalSize > 0 ? $"{(int)it.Progress}% " : "") + it.FileName;
+            CaptionText.Text = done ? Loc.T("DownloadComplete") : Title;
+            if (_hidden)
+            {
+                // hidden: nothing to draw. When it finishes the window comes back as the finished window
+                // (if the user wants that dialog), otherwise it just closes.
+                if (done) { if (App.Settings.ShowCompleteDialog) RestoreFromHide(); else { Close(); return; } }
+                else return;
+            }
             VStatus.Text = done ? Loc.T("st_Completed") : it.Status switch
             {
                 DownloadStatus.Downloading => Loc.T("Receiving"),

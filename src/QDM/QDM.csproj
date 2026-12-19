@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
@@ -11,9 +11,9 @@
     <RootNamespace>QDM</RootNamespace>
     <AssemblyName>QDM</AssemblyName>
     <ApplicationIcon>Assets\qdm.ico</ApplicationIcon>
-    <Version>1.1.0</Version>
-    <AssemblyVersion>1.1.0.0</AssemblyVersion>
-    <FileVersion>1.1.0.0</FileVersion>
+    <Version>1.2.0</Version>
+    <AssemblyVersion>1.2.0.0</AssemblyVersion>
+    <FileVersion>1.2.0.0</FileVersion>
     <Product>QDM - Q Download Manager</Product>
     <Authors>Ebrahim Hamidi Mehr</Authors>
     <Company>Ebrahim Hamidi Mehr</Company>
@@ -25,10 +25,15 @@
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <InvariantGlobalization>false</InvariantGlobalization>
-    <NoWarn>SYSLIB0014;CS0618;CA1416;WFAC010</NoWarn>
+    <NoWarn>SYSLIB0014;CS0618;CA1416;WFAC010;WFO0003</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="MonoTorrent" Version="3.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 1.2: the engine lives in QDM.Core (shared with Linux / macOS); Windows services in QDM.Platform.Windows -->
+    <ProjectReference Include="..\QDM.Core\QDM.Core.csproj" />
+    <ProjectReference Include="..\QDM.Platform.Windows\QDM.Platform.Windows.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\Fonts\*.ttf" />

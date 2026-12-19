@@ -7,10 +7,10 @@ SetCompressorDictSize 64
 
 !define APPNAME "QDM"
 !define FULLNAME "QDM - Q Download Manager"
-; Version: build.ps1 passes -DVERSION=1.1.0 -DVERSION4=1.1.0.0 (from QDM.csproj or the Git tag).
+; Version: build.ps1 passes -DVERSION=1.2.0 -DVERSION4=1.2.0.0 (from QDM.csproj or the Git tag).
 ; These defaults only apply when makensis is run by hand.
 !ifndef VERSION
-  !define VERSION "1.1.0"
+  !define VERSION "1.2.0"
 !endif
 !ifndef VERSION4
   !define VERSION4 "${VERSION}.0"

@@ -120,7 +120,7 @@ namespace QDM.Views
         {
             WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ShowInTaskbar = false; Topmost = true;
             ResizeMode = ResizeMode.NoResize; Width = 370; SizeToContent = SizeToContent.Height; ShowActivated = false;
-            FlowDirection = Loc.Instance.Flow;
+            FlowDirection = Ui.Flow;
             FontFamily = (FontFamily)Application.Current.FindResource("AppFont");
             var accent = (Brush)Application.Current.FindResource(error ? "ErrorBrush" : "AccentBrush");
             var card = new Border

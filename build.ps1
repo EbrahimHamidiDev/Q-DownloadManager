@@ -1,46 +1,97 @@
-# Builds QDM on Windows: app, browser extensions, installer, portable zip and checksums.
-# Requirements: .NET 8 SDK, NSIS 3 (makensis in PATH). Output: out\release
+# Builds QDM: app, browser extensions, installer, portable zip and checksums.
+# Requirements: .NET 10 SDK, NSIS 3 (makensis in PATH). Output: out/release
+#
+#   ./build.ps1                    version comes from src/QDM/QDM.csproj <Version>
+#   ./build.ps1 -Version 1.2.0     override (GitHub Actions passes the tag, e.g. v1.2.0)
+#
+# NSIS needs two forms of the version:
+#   VERSION   1.1.0     shown to users, used in file names (QDM-Setup-1.1.0.exe)
+#   VERSION4  1.1.0.0   numeric X.X.X.X required by VIProductVersion
+param([string]$Version = "")
+
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
-[xml]$proj = Get-Content "$root\src\QDM\QDM.csproj"
-$ver = $proj.Project.PropertyGroup.Version | Select-Object -First 1
-$out = "$root\out"; $rel = "$out\release"
+$csproj = Join-Path $root "src/QDM/QDM.csproj"
+
+# ---------------------------------------------------------------- version
+if (-not $Version) {
+  $node = Select-Xml -Path $csproj -XPath "//Version" | Select-Object -First 1
+  if (-not $node) { throw "No <Version> in $csproj" }
+  $Version = $node.Node.InnerText
+}
+$Version = $Version.Trim().TrimStart("v", "V")
+if ($Version -notmatch '^(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(?:-[0-9A-Za-z.-]+)?$') {
+  throw "Invalid version '$Version'. Use 1.2.3, 1.2.3.4 or 1.2.3-beta.1"
+}
+$Version4 = "{0}.{1}.{2}.{3}" -f $Matches[1], $Matches[2], $Matches[3], ($(if ($Matches[4]) { $Matches[4] } else { "0" }))
+Write-Host "QDM version $Version (file version $Version4)"
+
+$out = Join-Path $root "out"
+$rel = Join-Path $out "release"
+$publish = Join-Path $out "publish"
+$extOut = Join-Path $out "extensions"
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $rel | Out-Null
 
-dotnet publish "$root\src\QDM\QDM.csproj" -c Release -r win-x64 --self-contained true -p:DebugType=None -o "$out\publish"
+# ---------------------------------------------------------------- app
+# the same version goes into QDM.exe, so the installer, the exe and the in-app updater always agree
+$publishArgs = @(
+  "publish", $csproj, "-c", "Release", "-r", "win-x64", "--self-contained", "true",
+  "-p:DebugType=None", "-p:EnableWindowsTargeting=true",
+  "-p:Version=$Version", "-p:AssemblyVersion=$Version4", "-p:FileVersion=$Version4",
+  "-o", $publish
+)
+& dotnet @publishArgs
 if ($LASTEXITCODE) { throw "dotnet publish failed" }
 
 # Optional code signing: set QDM_CERT_PFX (path) and QDM_CERT_PASS. Skipped when not set.
 function Sign($file) {
   if (-not $env:QDM_CERT_PFX) { return }
-  signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $env:QDM_CERT_PFX /p $env:QDM_CERT_PASS $file
+  & signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f $env:QDM_CERT_PFX /p $env:QDM_CERT_PASS $file
   if ($LASTEXITCODE) { throw "signing failed: $file" }
 }
-Sign "$out\publish\QDM.exe"
+Sign (Join-Path $publish "QDM.exe")
 
-foreach ($b in "chromium","firefox") {
-  $d = "$out\extensions\$b"; New-Item -ItemType Directory -Force $d | Out-Null
-  Copy-Item "$root\extension\common\*" $d -Recurse -Force
-  Copy-Item "$root\extension\$b\manifest.json" $d -Force
+# ---------------------------------------------------------------- browser extensions
+foreach ($b in "chromium", "firefox") {
+  $d = Join-Path $extOut $b
+  New-Item -ItemType Directory -Force $d | Out-Null
+  Copy-Item (Join-Path $root "extension/common/*") $d -Recurse -Force
+  Copy-Item (Join-Path $root "extension/$b/manifest.json") $d -Force
 }
-Compress-Archive "$out\extensions\*" "$rel\QDM-Browser-Extension-$ver.zip" -Force
+Compress-Archive -Path (Join-Path $extOut "*") -DestinationPath (Join-Path $rel "QDM-Browser-Extension-$Version.zip") -Force
 
-Push-Location "$root\installer"
-makensis -DVERSION=$ver -DSRC="$out\publish" -DEXT="$out\extensions" QDM.nsi
-if ($LASTEXITCODE) { Pop-Location; throw "makensis failed" }
-Sign "QDM-Setup-$ver.exe"
-Move-Item "QDM-Setup-$ver.exe" $rel -Force
-Pop-Location
+# ---------------------------------------------------------------- installer
+# Every -D argument is one quoted string. Written as -DVERSION=$ver PowerShell passes the
+# text "$ver" unexpanded, which is what produced: unknown variable "ver" / invalid VIProductVersion.
+$nsisArgs = @(
+  "-DVERSION=$Version",
+  "-DVERSION4=$Version4",
+  "-DSRC=$publish",
+  "-DEXT=$extOut",
+  "QDM.nsi"
+)
+Push-Location (Join-Path $root "installer")
+try {
+  & makensis @nsisArgs
+  if ($LASTEXITCODE) { throw "makensis failed" }
+  $setup = "QDM-Setup-$Version.exe"
+  Sign $setup
+  Move-Item $setup $rel -Force
+}
+finally { Pop-Location }
 
-$p = "$out\portable\QDM-Portable"; New-Item -ItemType Directory -Force $p | Out-Null
-Copy-Item "$out\publish\*" $p -Recurse -Force
-Copy-Item "$out\extensions" "$p\Extensions" -Recurse -Force
-Copy-Item "$root\installer\qdm.ico" $p -Force
-New-Item -ItemType File "$p\portable" -Force | Out-Null
-Compress-Archive "$out\portable\QDM-Portable" "$rel\QDM-Portable-$ver.zip" -Force
+# ---------------------------------------------------------------- portable
+$p = Join-Path $out "portable/QDM-Portable"
+New-Item -ItemType Directory -Force $p | Out-Null
+Copy-Item (Join-Path $publish "*") $p -Recurse -Force
+Copy-Item $extOut (Join-Path $p "Extensions") -Recurse -Force
+Copy-Item (Join-Path $root "installer/qdm.ico") $p -Force
+Set-Content (Join-Path $p "portable") "QDM portable mode: settings and download list are kept in the Data folder next to QDM.exe." -Encoding ascii
+Compress-Archive -Path (Join-Path $out "portable/QDM-Portable") -DestinationPath (Join-Path $rel "QDM-Portable-$Version.zip") -Force
 
-Get-ChildItem $rel -File | Get-FileHash -Algorithm SHA256 |
+# ---------------------------------------------------------------- checksums
+Get-ChildItem $rel -File | Where-Object Name -ne "SHA256SUMS.txt" | Get-FileHash -Algorithm SHA256 |
   ForEach-Object { "{0}  {1}" -f $_.Hash.ToLower(), (Split-Path $_.Path -Leaf) } |
-  Set-Content "$rel\SHA256SUMS.txt" -Encoding ascii
+  Set-Content (Join-Path $rel "SHA256SUMS.txt") -Encoding ascii
 Write-Host "Done: $rel"

@@ -1,0 +1,929 @@
+<!--
+  QDM look for Linux / macOS: a 1:1 port of src/QDM/App.xaml (the Windows app's styles).
+  Every value (sizes, paddings, corner radii, colours, durations) is copied from the WPF file; do not change them here
+  without changing App.xaml the same way. Colours come from ThemeManager (same resource keys as WPF).
+  Default control looks are ControlThemes (they replace Fluent's); WPF x:Key styles are style classes with the same name.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:infra="using:QDM.Desktop.Infra">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <!-- placeholders until ThemeManager.Apply runs (Midnight) -->
+      <SolidColorBrush x:Key="BgBrush" Color="#0F1220"/>
+      <SolidColorBrush x:Key="SidebarBrush" Color="#0B0E19"/>
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#171B2E"/>
+      <SolidColorBrush x:Key="Surface2Brush" Color="#20263D"/>
+      <SolidColorBrush x:Key="BorderBrush" Color="#2A3150"/>
+      <SolidColorBrush x:Key="TextBrush" Color="#E8EBF7"/>
+      <SolidColorBrush x:Key="TextDimBrush" Color="#8D94B3"/>
+      <SolidColorBrush x:Key="AccentBrush" Color="#6C7BFF"/>
+      <SolidColorBrush x:Key="Accent2Brush" Color="#A35CFF"/>
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#406C7BFF"/>
+      <SolidColorBrush x:Key="AccentFaintBrush" Color="#186C7BFF"/>
+      <SolidColorBrush x:Key="AccentTextBrush" Color="White"/>
+      <SolidColorBrush x:Key="HoverBrush" Color="#232A45"/>
+      <SolidColorBrush x:Key="InkBrush" Color="#E8EBF7"/>
+      <SolidColorBrush x:Key="SuccessBrush" Color="#2BD99F"/>
+      <SolidColorBrush x:Key="WarningBrush" Color="#FFB547"/>
+      <SolidColorBrush x:Key="ErrorBrush" Color="#FF5C7A"/>
+      <LinearGradientBrush x:Key="AccentGradient" StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#6C7BFF" Offset="0"/><GradientStop Color="#A35CFF" Offset="1"/></LinearGradientBrush>
+      <LinearGradientBrush x:Key="AccentGradientH" StartPoint="0%,50%" EndPoint="100%,50%"><GradientStop Color="#6C7BFF" Offset="0"/><GradientStop Color="#A35CFF" Offset="1"/></LinearGradientBrush>
+      <Color x:Key="ShadowColor">Black</Color>
+      <BoxShadows x:Key="CardShadow">0 4 24 0 #40000000</BoxShadows>
+      <BoxShadows x:Key="MenuShadow">0 3 14 0 #38000000</BoxShadows>
+      <BoxShadows x:Key="GlowShadow">0 0 18 0 #8C6C7BFF</BoxShadows>
+      <FontFamily x:Key="AppFont">avares://QDM/Assets/Fonts#Inter, avares://QDM/Assets/Fonts#Vazirmatn</FontFamily>
+      <FontFamily x:Key="VazirFont">avares://QDM/Assets/Fonts#Vazirmatn</FontFamily>
+      <CornerRadius x:Key="Radius">7</CornerRadius>
+
+      <!-- ================= Buttons (BtnBase: default Button and RepeatButton) ================= -->
+      <ControlTheme x:Key="QBtnBase" TargetType="Button">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource Surface2Brush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="16,6"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7" RenderTransformOrigin="50%,50%">
+              <Panel>
+                <Border Name="hv" CornerRadius="6" Background="{DynamicResource HoverBrush}" Opacity="0"/>
+                <ContentPresenter Name="cp" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Margin="{TemplateBinding Padding}"
+                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+              </Panel>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Border#hv"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.22"/></Transitions></Setter></Style>
+        <Style Selector="^:pointerover /template/ Border#hv"><Setter Property="Opacity" Value="1"/><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.12"/></Transitions></Setter></Style>
+        <Style Selector="^:pointerover /template/ Border#bd"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Style>
+        <Style Selector="^ /template/ Border#bd">
+          <Setter Property="RenderTransform" Value="scale(1)"/>
+          <Setter Property="Transitions"><Transitions>
+            <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2"><TransformOperationsTransition.Easing><infra:BackOut Amplitude="0.5"/></TransformOperationsTransition.Easing></TransformOperationsTransition>
+            <DoubleTransition Property="Opacity" Duration="0:0:0.18"/>
+          </Transitions></Setter>
+        </Style>
+        <Style Selector="^:pressed /template/ Border#bd">
+          <Setter Property="RenderTransform" Value="scale(0.96)"/>
+          <Setter Property="Transitions"><Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.07"/><DoubleTransition Property="Opacity" Duration="0:0:0.18"/></Transitions></Setter>
+        </Style>
+        <Style Selector="^:disabled /template/ Border#bd"><Setter Property="Opacity" Value="0.45"/></Style>
+
+        <!-- PrimaryBtn: accent fill, white sheen on hover, dims when pressed -->
+        <Style Selector="^.PrimaryBtn">
+          <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+          <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+          <Setter Property="Padding" Value="20,7"/>
+          <Setter Property="FontWeight" Value="SemiBold"/>
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Border Name="pbd" Background="{TemplateBinding Background}" CornerRadius="7">
+                <Panel>
+                  <Border Name="phv" CornerRadius="7" Background="White" Opacity="0"/>
+                  <ContentPresenter Name="cp" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Margin="{TemplateBinding Padding}"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
+                </Panel>
+              </Border>
+            </ControlTemplate>
+          </Setter>
+          <Style Selector="^ /template/ Border#phv"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.22"/></Transitions></Setter></Style>
+          <Style Selector="^:pointerover /template/ Border#phv"><Setter Property="Opacity" Value="0.14"/><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.12"/></Transitions></Setter></Style>
+          <Style Selector="^:pressed /template/ Border#pbd"><Setter Property="Opacity" Value="0.85"/></Style>
+          <Style Selector="^:disabled /template/ Border#pbd"><Setter Property="Opacity" Value="0.45"/></Style>
+        </Style>
+
+        <!-- ToolBtn: icon (Tag) on top of a caption -->
+        <Style Selector="^.ToolBtn">
+          <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+          <Setter Property="Background" Value="Transparent"/>
+          <Setter Property="MinWidth" Value="64"/>
+          <Setter Property="Padding" Value="8,6"/>
+          <Setter Property="Margin" Value="2,0"/>
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Border Name="tbd" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                <StackPanel>
+                  <infra:Glyph Name="ic" Code="{TemplateBinding Tag}" Size="19" Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,4"/>
+                  <ContentPresenter Name="cp" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalAlignment="Center" FontSize="11.5"/>
+                </StackPanel>
+              </Border>
+            </ControlTemplate>
+          </Setter>
+          <Style Selector="^:pointerover /template/ Border#tbd"><Setter Property="Background" Value="{DynamicResource HoverBrush}"/></Style>
+          <Style Selector="^:pressed /template/ Border#tbd"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/></Style>
+          <Style Selector="^:disabled /template/ Border#tbd"><Setter Property="Opacity" Value="0.35"/></Style>
+        </Style>
+
+        <!-- IconBtn: 34x34 glyph button (Content = glyph code) -->
+        <Style Selector="^.IconBtn">
+          <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}"/>
+          <Setter Property="Background" Value="Transparent"/>
+          <Setter Property="Width" Value="34"/>
+          <Setter Property="Height" Value="34"/>
+          <Setter Property="Padding" Value="0"/>
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Border Name="ibd" Background="{TemplateBinding Background}" CornerRadius="8">
+                <infra:Glyph Code="{TemplateBinding Content}" Size="14" Foreground="{TemplateBinding Foreground}"/>
+              </Border>
+            </ControlTemplate>
+          </Setter>
+          <Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Style>
+          <Style Selector="^:pointerover /template/ Border#ibd"><Setter Property="Background" Value="{DynamicResource HoverBrush}"/></Style>
+        </Style>
+
+        <!-- caption buttons (custom title bars): Content = glyph code (E921 minimise, E922 maximise, E923 restore, E8BB close) -->
+        <Style Selector="^.CapBtn">
+          <Setter Property="Width" Value="46"/>
+          <Setter Property="Height" Value="34"/>
+          <Setter Property="Padding" Value="0"/>
+          <Setter Property="Cursor" Value="Arrow"/>
+          <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}"/>
+          <Setter Property="Focusable" Value="False"/>
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Panel Background="Transparent">
+                <Border Name="chv" Background="{DynamicResource HoverBrush}" Opacity="0"/>
+                <ContentPresenter Name="cp" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False"/>
+                <infra:Glyph Name="t" Code="{TemplateBinding Content}" Size="10" Foreground="{TemplateBinding Foreground}"/>
+              </Panel>
+            </ControlTemplate>
+          </Setter>
+          <Style Selector="^ /template/ Border#chv"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.22"/></Transitions></Setter></Style>
+          <Style Selector="^:pointerover /template/ Border#chv"><Setter Property="Opacity" Value="1"/><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.12"/></Transitions></Setter></Style>
+          <Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Style>
+        </Style>
+        <Style Selector="^.CloseBtn">
+          <Setter Property="Width" Value="46"/>
+          <Setter Property="Height" Value="34"/>
+          <Setter Property="Padding" Value="0"/>
+          <Setter Property="Cursor" Value="Arrow"/>
+          <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}"/>
+          <Setter Property="Focusable" Value="False"/>
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Panel Background="Transparent">
+                <Border Name="xhv" Background="#E81123" Opacity="0"/>
+                <infra:Glyph Name="t" Code="{TemplateBinding Content}" Size="10" Foreground="{TemplateBinding Foreground}"/>
+              </Panel>
+            </ControlTemplate>
+          </Setter>
+          <Style Selector="^ /template/ Border#xhv"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.22"/></Transitions></Setter></Style>
+          <Style Selector="^:pointerover /template/ Border#xhv"><Setter Property="Opacity" Value="1"/><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.12"/></Transitions></Setter></Style>
+          <Style Selector="^:pointerover /template/ infra|Glyph#t"><Setter Property="Foreground" Value="White"/></Style>
+        </Style>
+      </ControlTheme>
+      <ControlTheme x:Key="{x:Type Button}" TargetType="Button" BasedOn="{StaticResource QBtnBase}"/>
+
+      <ControlTheme x:Key="{x:Type RepeatButton}" TargetType="RepeatButton">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource Surface2Brush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="16,6"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7">
+              <Panel>
+                <Border Name="hv" CornerRadius="6" Background="{DynamicResource HoverBrush}" Opacity="0"/>
+                <ContentPresenter Name="cp" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Margin="{TemplateBinding Padding}"
+                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+              </Panel>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Border#hv"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.22"/></Transitions></Setter></Style>
+        <Style Selector="^:pointerover /template/ Border#hv"><Setter Property="Opacity" Value="1"/></Style>
+        <Style Selector="^:pointerover /template/ Border#bd"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Style>
+        <Style Selector="^:disabled /template/ Border#bd"><Setter Property="Opacity" Value="0.45"/></Style>
+      </ControlTheme>
+
+      <!-- a template-less toggle used inside other templates (Expander header) -->
+      <ControlTheme x:Key="QBareToggle" TargetType="ToggleButton">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <ContentPresenter Name="cp" Background="{TemplateBinding Background}" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- ================= Inputs ================= -->
+      <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}"/>
+        <Setter Property="SelectionForegroundBrush" Value="White"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="8,5"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden"/>
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Hidden"/>
+        <Setter Property="Cursor" Value="Ibeam"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
+              <Panel Margin="{TemplateBinding Padding}">
+                <TextBlock Name="hint" Text="{TemplateBinding PlaceholderText}" Padding="2,0" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                           Foreground="{DynamicResource TextDimBrush}" Opacity="0.7" IsHitTestVisible="False"
+                           IsVisible="{TemplateBinding Text, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+                <ScrollViewer Name="PART_ScrollViewer" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                              HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                              VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                  <TextPresenter Name="PART_TextPresenter"
+                                 Text="{TemplateBinding Text, Mode=TwoWay}"
+                                 CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                 CaretIndex="{TemplateBinding CaretIndex}"
+                                 SelectionStart="{TemplateBinding SelectionStart}"
+                                 SelectionEnd="{TemplateBinding SelectionEnd}"
+                                 TextAlignment="{TemplateBinding TextAlignment}"
+                                 TextWrapping="{TemplateBinding TextWrapping}"
+                                 LineHeight="{TemplateBinding LineHeight}"
+                                 LetterSpacing="{TemplateBinding LetterSpacing}"
+                                 PasswordChar="{TemplateBinding PasswordChar}"
+                                 RevealPassword="{TemplateBinding RevealPassword}"
+                                 SelectionBrush="{TemplateBinding SelectionBrush}"
+                                 SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                 CaretBrush="{TemplateBinding CaretBrush}"
+                                 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                </ScrollViewer>
+              </Panel>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#bd"><Setter Property="BorderBrush" Value="{DynamicResource TextDimBrush}"/></Style>
+        <Style Selector="^:focus /template/ Border#bd"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="BorderThickness" Value="1.5"/></Style>
+        <Style Selector="^:disabled /template/ Border#bd"><Setter Property="Opacity" Value="0.5"/></Style>
+        <!-- WPF PasswordBox look -->
+        <Style Selector="^.Password">
+          <Setter Property="Background" Value="{DynamicResource Surface2Brush}"/>
+          <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
+          <Setter Property="Padding" Value="10,7"/>
+          <Setter Property="PasswordChar" Value="●"/>
+        </Style>
+        <Style Selector="^.Password:focus /template/ Border#bd"><Setter Property="BorderThickness" Value="1"/></Style>
+      </ControlTheme>
+
+      <!-- CheckBox: toggle switch -->
+      <ControlTheme x:Key="{x:Type CheckBox}" TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Margin" Value="0,5"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Grid Name="root" ColumnDefinitions="Auto,*" Background="Transparent">
+              <Panel Width="38" Height="20" VerticalAlignment="Center">
+                <Border Name="track" CornerRadius="10" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"/>
+                <Border Name="on" CornerRadius="10" Background="{DynamicResource AccentGradientH}" Opacity="0"/>
+                <Panel Name="slide" HorizontalAlignment="Left" Margin="3,0">
+                  <Border Name="knob" Width="14" Height="14" CornerRadius="7" Background="{DynamicResource TextDimBrush}"/>
+                  <Border Name="knobOn" Width="14" Height="14" CornerRadius="7" Background="White" Opacity="0"/>
+                </Panel>
+              </Panel>
+              <ContentPresenter Name="cp" Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" RecognizesAccessKey="True"
+                                IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            </Grid>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Panel#slide">
+          <Setter Property="RenderTransform" Value="translateX(0px)"/>
+          <Setter Property="Transitions"><Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2"><TransformOperationsTransition.Easing><infra:BackOut Amplitude="0.35"/></TransformOperationsTransition.Easing></TransformOperationsTransition></Transitions></Setter>
+        </Style>
+        <Style Selector="^ /template/ Border#on"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.18"/></Transitions></Setter></Style>
+        <Style Selector="^ /template/ Border#knobOn"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.18"/></Transitions></Setter></Style>
+        <Style Selector="^:checked /template/ Panel#slide"><Setter Property="RenderTransform" Value="translateX(18px)"/></Style>
+        <Style Selector="^:checked /template/ Border#on"><Setter Property="Opacity" Value="1"/></Style>
+        <Style Selector="^:checked /template/ Border#knobOn"><Setter Property="Opacity" Value="1"/></Style>
+        <Style Selector="^:pointerover /template/ Border#track"><Setter Property="Opacity" Value="0.9"/></Style>
+        <Style Selector="^ /template/ Grid#root"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.18"/></Transitions></Setter></Style>
+        <Style Selector="^:disabled /template/ Grid#root"><Setter Property="Opacity" Value="0.45"/></Style>
+
+        <!-- Tick: small square checkbox for grids -->
+        <Style Selector="^.Tick">
+          <Setter Property="Margin" Value="0"/>
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Border Name="b" Width="18" Height="18" CornerRadius="5" BorderThickness="1.5" BorderBrush="{DynamicResource TextDimBrush}" Background="Transparent">
+                <infra:Glyph Name="t" Code="&#xE73E;" Size="11" Foreground="White" Opacity="0" RenderTransformOrigin="50%,50%" RenderTransform="scale(0.4)"/>
+              </Border>
+            </ControlTemplate>
+          </Setter>
+          <Style Selector="^ /template/ infra|Glyph#t">
+            <Setter Property="Transitions"><Transitions>
+              <DoubleTransition Property="Opacity" Duration="0:0:0.1"/>
+              <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.1"/>
+            </Transitions></Setter>
+          </Style>
+          <Style Selector="^:checked /template/ Border#b"><Setter Property="Background" Value="{DynamicResource AccentBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Style>
+          <Style Selector="^:checked /template/ infra|Glyph#t">
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="RenderTransform" Value="scale(1)"/>
+            <Setter Property="Transitions"><Transitions>
+              <DoubleTransition Property="Opacity" Duration="0:0:0.12"/>
+              <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.22"><TransformOperationsTransition.Easing><infra:BackOut Amplitude="0.6"/></TransformOperationsTransition.Easing></TransformOperationsTransition>
+            </Transitions></Setter>
+          </Style>
+        </Style>
+      </ControlTheme>
+
+      <ControlTheme x:Key="{x:Type RadioButton}" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Margin" Value="0,5"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Grid ColumnDefinitions="Auto,*" Background="Transparent">
+              <Border Name="o" Width="18" Height="18" CornerRadius="9" BorderThickness="1.5" BorderBrush="{DynamicResource TextDimBrush}" VerticalAlignment="Center">
+                <Ellipse Name="d" Width="8" Height="8" Fill="White" IsVisible="False"/>
+              </Border>
+              <ContentPresenter Name="cp" Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" RecognizesAccessKey="True"/>
+            </Grid>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:checked /template/ Border#o"><Setter Property="Background" Value="{DynamicResource AccentBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Style>
+        <Style Selector="^:checked /template/ Ellipse#d"><Setter Property="IsVisible" Value="True"/></Style>
+        <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.45"/></Style>
+      </ControlTheme>
+
+      <!-- ComboBox -->
+      <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="Padding" Value="11,6,30,6"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="MaxDropDownHeight" Value="504"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Panel>
+              <Border Name="bd" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6">
+                <Grid ColumnDefinitions="*,Auto">
+                  <infra:Glyph Grid.Column="1" Code="&#xE70D;" Size="10" Margin="0,0,11,0" Foreground="{DynamicResource TextDimBrush}"/>
+                </Grid>
+              </Border>
+              <TextBlock Name="hint" Text="{TemplateBinding PlaceholderText}" Foreground="{DynamicResource TextDimBrush}" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" IsHitTestVisible="False"
+                         IsVisible="{TemplateBinding SelectionBoxItem, Converter={x:Static ObjectConverters.IsNull}}"/>
+              <ContentControl Name="sel" IsHitTestVisible="False" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+              <Popup Name="PART_Popup" WindowManagerAddShadowHint="False" IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}" Placement="BottomEdgeAlignedLeft"
+                     MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                     PlacementTarget="{Binding ElementName=bd}" IsLightDismissEnabled="True" InheritsTransform="True">
+                <Border Name="pop" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Margin="0,4,0,0" Padding="4">
+                  <ScrollViewer HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}" VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                    <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Panel>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#bd"><Setter Property="BorderBrush" Value="{DynamicResource TextDimBrush}"/></Style>
+        <Style Selector="^:dropdownopen /template/ Border#bd"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Style>
+        <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.5"/></Style>
+        <!-- WPF PopupAnimation="Slide" -->
+        <Style Selector="^:dropdownopen /template/ Border#pop">
+          <Style.Animations>
+            <Animation Duration="0:0:0.16" FillMode="Forward" Easing="CubicEaseOut">
+              <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-6"/></KeyFrame>
+              <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+            </Animation>
+          </Style.Animations>
+        </Style>
+      </ControlTheme>
+
+      <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Padding" Value="10,7"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Panel>
+              <Border Name="sel" CornerRadius="7" Background="{DynamicResource AccentFaintBrush}" Opacity="0"/>
+              <Border Name="bd" CornerRadius="7" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}">
+                <ContentPresenter Name="cp" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+              </Border>
+            </Panel>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Border#sel"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.22"/></Transitions></Setter></Style>
+        <Style Selector="^:pointerover /template/ Border#bd"><Setter Property="Background" Value="{DynamicResource HoverBrush}"/></Style>
+        <Style Selector="^:focus /template/ Border#bd"><Setter Property="Background" Value="{DynamicResource HoverBrush}"/></Style>
+        <Style Selector="^:selected /template/ Border#sel"><Setter Property="Opacity" Value="1"/><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.16"/></Transitions></Setter></Style>
+      </ControlTheme>
+
+      <!-- ProgressBar: rounded gradient. Note: set FlowDirection="LeftToRight" on bars in Persian windows, as WPF does. -->
+      <ControlTheme x:Key="{x:Type ProgressBar}" TargetType="ProgressBar">
+        <Setter Property="Height" Value="6"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentGradientH}"/>
+        <Setter Property="Background" Value="{DynamicResource Surface2Brush}"/>
+        <Setter Property="Maximum" Value="100"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Panel Name="TemplateRoot">
+              <Border CornerRadius="4" Background="{TemplateBinding Background}"/>
+              <Border Name="PART_Indicator" HorizontalAlignment="Left" CornerRadius="4" Background="{TemplateBinding Foreground}"/>
+            </Panel>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- Expander: "Advanced ▸" link that fades its content open -->
+      <ControlTheme x:Key="{x:Type Expander}" TargetType="Expander">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <StackPanel>
+              <ToggleButton Name="tg" Theme="{StaticResource QBareToggle}" IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" HorizontalAlignment="Left" Focusable="False">
+                <StackPanel Orientation="Horizontal" Background="Transparent">
+                  <infra:IconView Name="ar" Kind="chev_right" Brush="{DynamicResource AccentBrush}" Width="14" Height="14" RenderTransformOrigin="50%,50%" VerticalAlignment="Center"/>
+                  <ContentPresenter Margin="4,0,0,0" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" VerticalAlignment="Center"/>
+                </StackPanel>
+              </ToggleButton>
+              <ContentPresenter Name="body" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" IsVisible="{TemplateBinding IsExpanded}" Opacity="0"/>
+            </StackPanel>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ infra|IconView#ar">
+          <Setter Property="RenderTransform" Value="rotate(0deg)"/>
+          <Setter Property="Transitions"><Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15"/></Transitions></Setter>
+        </Style>
+        <Style Selector="^:expanded /template/ infra|IconView#ar"><Setter Property="RenderTransform" Value="rotate(90deg)"/></Style>
+        <Style Selector="^ /template/ ContentPresenter#body"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.1"/></Transitions></Setter></Style>
+        <Style Selector="^:expanded /template/ ContentPresenter#body"><Setter Property="Opacity" Value="1"/><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.2"/></Transitions></Setter></Style>
+      </ControlTheme>
+
+      <!-- Slim ScrollBars (always beside the content, like WPF; no overlay / auto-hide) -->
+      <ControlTheme x:Key="QThumb" TargetType="Thumb">
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Name="t" CornerRadius="4" Background="{DynamicResource BorderBrush}"/>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#t"><Setter Property="Background" Value="{DynamicResource TextDimBrush}"/></Style>
+      </ControlTheme>
+      <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Cursor" Value="Arrow"/>
+        <Style Selector="^:vertical">
+          <Setter Property="Width" Value="10"/>
+          <Setter Property="MinWidth" Value="10"/>
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Border Background="{TemplateBinding Background}">
+                <Track Name="PART_Track" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}"
+                       ViewportSize="{TemplateBinding ViewportSize}" Orientation="Vertical" IsDirectionReversed="True" Margin="2">
+                  <Thumb Theme="{StaticResource QThumb}"/>
+                </Track>
+              </Border>
+            </ControlTemplate>
+          </Setter>
+        </Style>
+        <Style Selector="^:horizontal">
+          <Setter Property="Height" Value="10"/>
+          <Setter Property="MinHeight" Value="10"/>
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Border Background="{TemplateBinding Background}">
+                <Track Name="PART_Track" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}"
+                       ViewportSize="{TemplateBinding ViewportSize}" Orientation="Horizontal" IsDirectionReversed="False" Margin="2">
+                  <Thumb Theme="{StaticResource QThumb}"/>
+                </Track>
+              </Border>
+            </ControlTemplate>
+          </Setter>
+        </Style>
+      </ControlTheme>
+      <ControlTheme x:Key="{x:Type ScrollViewer}" TargetType="ScrollViewer">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+              <ScrollContentPresenter Name="PART_ContentPresenter" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                                      Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalSnapPointsType="{TemplateBinding HorizontalSnapPointsType}" VerticalSnapPointsType="{TemplateBinding VerticalSnapPointsType}"
+                                      HorizontalSnapPointsAlignment="{TemplateBinding HorizontalSnapPointsAlignment}" VerticalSnapPointsAlignment="{TemplateBinding VerticalSnapPointsAlignment}">
+                <ScrollContentPresenter.GestureRecognizers>
+                  <ScrollGestureRecognizer CanHorizontallyScroll="{Binding CanHorizontallyScroll, ElementName=PART_ContentPresenter}"
+                                           CanVerticallyScroll="{Binding CanVerticallyScroll, ElementName=PART_ContentPresenter}"
+                                           IsScrollInertiaEnabled="{Binding (ScrollViewer.IsScrollInertiaEnabled), ElementName=PART_ContentPresenter}"/>
+                </ScrollContentPresenter.GestureRecognizers>
+              </ScrollContentPresenter>
+              <ScrollBar Name="PART_HorizontalScrollBar" Orientation="Horizontal" Grid.Row="1"/>
+              <ScrollBar Name="PART_VerticalScrollBar" Orientation="Vertical" Grid.Column="1"/>
+            </Grid>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- Menus -->
+      <ControlTheme x:Key="{x:Type ContextMenu}" TargetType="ContextMenu">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="WindowManagerAddShadowHint" Value="False"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Name="pop" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="210"
+                    Margin="{DynamicResource QPopupShadowMargin}" BoxShadow="{DynamicResource MenuShadow}">
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" KeyboardNavigation.TabNavigation="Continue" Grid.IsSharedSizeScope="True"/>
+              </ScrollViewer>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Border#pop">
+          <Style.Animations>
+            <Animation Duration="0:0:0.18" FillMode="Forward">
+              <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-6"/></KeyFrame>
+              <KeyFrame Cue="78%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+              <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+            </Animation>
+          </Style.Animations>
+        </Style>
+      </ControlTheme>
+
+      <ControlTheme x:Key="{x:Type MenuItem}" TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Panel>
+              <Border Name="hv" CornerRadius="5" Background="{DynamicResource HoverBrush}" Opacity="0"/>
+              <Border Name="bd" CornerRadius="5" Padding="8,6" Background="{TemplateBinding Background}">
+                <Grid ColumnDefinitions="26,*,Auto">
+                  <infra:Glyph Name="ic" Code="{TemplateBinding Tag}" Size="13" Foreground="{DynamicResource TextDimBrush}" HorizontalAlignment="Left" RenderTransformOrigin="50%,50%"/>
+                  <ContentPresenter Name="PART_HeaderPresenter" Grid.Column="1" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                  <TextBlock Name="gesture" Grid.Column="2" Text="{Binding (infra:Ui.GestureText), RelativeSource={RelativeSource TemplatedParent}}" Foreground="{DynamicResource TextDimBrush}" FontSize="11.5" Margin="18,0,0,0" VerticalAlignment="Center" FlowDirection="LeftToRight"/>
+                  <infra:Glyph Name="arrow" Grid.Column="2" Code="&#xE76C;" Size="10" Margin="12,0,0,0"/>
+                </Grid>
+              </Border>
+              <Popup Name="PART_Popup" WindowManagerAddShadowHint="False" Placement="RightEdgeAlignedTop" HorizontalOffset="-4" IsLightDismissEnabled="False" IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}">
+                <Border Name="sub" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="180">
+                  <ScrollViewer MaxHeight="460" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" Grid.IsSharedSizeScope="True"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Panel>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Border#hv"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.22"/></Transitions></Setter></Style>
+        <Style Selector="^:selected /template/ Border#hv"><Setter Property="Opacity" Value="1"/><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.12"/></Transitions></Setter></Style>
+        <Style Selector="^:selected /template/ infra|Glyph#ic"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></Style>
+        <Style Selector="^:empty /template/ infra|Glyph#arrow"><Setter Property="IsVisible" Value="False"/></Style>
+        <Style Selector="^:checked /template/ Border#bd"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/></Style>
+        <Style Selector="^:checked /template/ infra|Glyph#ic">
+          <Style.Animations>
+            <Animation Duration="0:0:0.28">
+              <KeyFrame Cue="0%"><Setter Property="ScaleTransform.ScaleX" Value="1"/><Setter Property="ScaleTransform.ScaleY" Value="1"/></KeyFrame>
+              <KeyFrame Cue="36%"><Setter Property="ScaleTransform.ScaleX" Value="1.25"/><Setter Property="ScaleTransform.ScaleY" Value="1.25"/></KeyFrame>
+              <KeyFrame Cue="100%"><Setter Property="ScaleTransform.ScaleX" Value="1"/><Setter Property="ScaleTransform.ScaleY" Value="1"/></KeyFrame>
+            </Animation>
+          </Style.Animations>
+        </Style>
+        <Style Selector="^ /template/ Panel"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.15"/></Transitions></Setter></Style>
+        <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.4"/></Style>
+
+        <!-- TopMenu: the menu bar items of the main window (MainWindow.xaml "TopMenu") -->
+        <Style Selector="^.TopMenu">
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Panel>
+                <Border Name="tbd" CornerRadius="5" Padding="10,3" Background="Transparent">
+                  <ContentPresenter Name="PART_HeaderPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                </Border>
+                <Popup Name="PART_Popup" WindowManagerAddShadowHint="False" Placement="BottomEdgeAlignedLeft" IsLightDismissEnabled="True" IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}" OverlayInputPassThroughElement="{Binding $parent[Menu]}">
+                  <Border Name="tpop" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="4" MinWidth="230"
+                          Margin="{DynamicResource QPopupShadowMarginTop}" BoxShadow="{DynamicResource MenuShadow}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                      <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" Grid.IsSharedSizeScope="True"/>
+                    </ScrollViewer>
+                  </Border>
+                </Popup>
+              </Panel>
+            </ControlTemplate>
+          </Setter>
+          <Style Selector="^:selected /template/ Border#tbd"><Setter Property="Background" Value="{DynamicResource HoverBrush}"/></Style>
+          <Style Selector="^:open /template/ Border#tbd"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/></Style>
+          <Style Selector="^:open /template/ Border#tpop">
+            <Style.Animations>
+              <Animation Duration="0:0:0.18" FillMode="Forward">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-6"/></KeyFrame>
+                <KeyFrame Cue="78%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+              </Animation>
+            </Style.Animations>
+          </Style>
+        </Style>
+      </ControlTheme>
+      <Thickness x:Key="QPopupShadowMargin">0,0,10,10</Thickness>
+      <Thickness x:Key="QPopupShadowMarginTop">0,3,10,10</Thickness>
+
+      <ControlTheme x:Key="{x:Type Separator}" TargetType="Separator">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template">
+          <ControlTemplate><Border Height="1" Margin="8,4" Background="{DynamicResource BorderBrush}"/></ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <ControlTheme x:Key="{x:Type ToolTip}" TargetType="ToolTip">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Name="pop" Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="9,5">
+              <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Border#pop">
+          <Style.Animations>
+            <Animation Duration="0:0:0.18" FillMode="Forward">
+              <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0"/><Setter Property="TranslateTransform.Y" Value="-6"/></KeyFrame>
+              <KeyFrame Cue="78%"><Setter Property="Opacity" Value="1"/></KeyFrame>
+              <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1"/><Setter Property="TranslateTransform.Y" Value="0"/></KeyFrame>
+            </Animation>
+          </Style.Animations>
+        </Style>
+      </ControlTheme>
+
+      <!-- Tabs -->
+      <ControlTheme x:Key="{x:Type TabItem}" TargetType="TabItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Name="bd" Padding="14,6" Background="{TemplateBinding Background}" CornerRadius="6,6,0,0">
+              <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" RecognizesAccessKey="True"/>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:selected"><Setter Property="FontWeight" Value="SemiBold"/></Style>
+        <Style Selector="^:pointerover /template/ Border#bd"><Setter Property="Background" Value="{DynamicResource HoverBrush}"/></Style>
+
+        <!-- SideTab: settings sidebar entry (Tag = glyph) -->
+        <Style Selector="^.SideTab">
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Panel Margin="0,1">
+                <Border Name="hv" CornerRadius="6" Background="{DynamicResource HoverBrush}" Opacity="0"/>
+                <Border Name="sbd" CornerRadius="6" Padding="10,8" Background="Transparent">
+                  <StackPanel Orientation="Horizontal">
+                    <infra:Glyph Name="ic" Code="{TemplateBinding Tag}" Size="14" Foreground="{DynamicResource TextDimBrush}" Margin="0,0,10,0" Width="18"/>
+                    <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Border>
+              </Panel>
+            </ControlTemplate>
+          </Setter>
+          <Style Selector="^ /template/ Border#hv"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.22"/></Transitions></Setter></Style>
+          <Style Selector="^:pointerover /template/ Border#hv"><Setter Property="Opacity" Value="1"/><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.12"/></Transitions></Setter></Style>
+          <Style Selector="^:selected /template/ Border#sbd"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/></Style>
+          <Style Selector="^:selected /template/ infra|Glyph#ic"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/></Style>
+        </Style>
+
+        <!-- TopTab: the download window's tabs (ProgressWindow.xaml "TopTab") -->
+        <Style Selector="^.TopTab">
+          <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}"/>
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Border Name="tbd" Padding="14,6" Margin="0,0,2,-1" CornerRadius="6,6,0,0" BorderThickness="1,1,1,0" BorderBrush="Transparent" Background="Transparent">
+                <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"/>
+              </Border>
+            </ControlTemplate>
+          </Setter>
+          <Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Style>
+          <Style Selector="^:selected"><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+          <Style Selector="^:selected /template/ Border#tbd"><Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/></Style>
+        </Style>
+      </ControlTheme>
+
+      <ControlTheme x:Key="{x:Type TabControl}" TargetType="TabControl">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <DockPanel Background="{TemplateBinding Background}">
+              <ItemsPresenter Name="PART_ItemsPresenter" DockPanel.Dock="Top" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+              <ContentPresenter Name="PART_SelectedContentHost" Margin="{TemplateBinding Padding}" Content="{TemplateBinding SelectedContent}" ContentTemplate="{TemplateBinding SelectedContentTemplate}"/>
+            </DockPanel>
+          </ControlTemplate>
+        </Setter>
+        <Setter Property="ItemsPanel"><ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate></Setter>
+
+        <!-- SideTabs: settings layout (200px sidebar + scrolling page on SurfaceBrush) -->
+        <Style Selector="^.SideTabs">
+          <Setter Property="ItemsPanel"><ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate></Setter>
+          <Setter Property="Template">
+            <ControlTemplate>
+              <Grid ColumnDefinitions="200,*">
+                <Border Background="{DynamicResource SidebarBrush}" Padding="8,12" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+                  <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                </Border>
+                <ScrollViewer Name="PageScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,18" Background="{DynamicResource SurfaceBrush}">
+                  <ContentPresenter Name="PART_SelectedContentHost" Content="{TemplateBinding SelectedContent}" ContentTemplate="{TemplateBinding SelectedContentTemplate}"/>
+                </ScrollViewer>
+              </Grid>
+            </ControlTemplate>
+          </Setter>
+        </Style>
+
+        <!-- TopTabs: the download window's tab strip + page (ProgressWindow.xaml) -->
+        <Style Selector="^.TopTabs">
+          <Setter Property="Template">
+            <ControlTemplate>
+              <StackPanel>
+                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,0">
+                  <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+                </Border>
+                <Border Background="{DynamicResource SurfaceBrush}" Padding="16,10,16,4">
+                  <ContentPresenter Name="PART_SelectedContentHost" Content="{TemplateBinding SelectedContent}" ContentTemplate="{TemplateBinding SelectedContentTemplate}"/>
+                </Border>
+              </StackPanel>
+            </ControlTemplate>
+          </Setter>
+        </Style>
+      </ControlTheme>
+
+      <!-- Slider -->
+      <ControlTheme x:Key="QSliderDec" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template"><ControlTemplate><Border Height="4" CornerRadius="2" Background="{DynamicResource AccentGradientH}"/></ControlTemplate></Setter>
+      </ControlTheme>
+      <ControlTheme x:Key="QSliderInc" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Template"><ControlTemplate><Border Background="Transparent"/></ControlTemplate></Setter>
+      </ControlTheme>
+      <ControlTheme x:Key="QSliderThumb" TargetType="Thumb">
+        <Setter Property="Template"><ControlTemplate><Ellipse Width="16" Height="16" Fill="White" Stroke="{DynamicResource AccentBrush}" StrokeThickness="3"/></ControlTemplate></Setter>
+      </ControlTheme>
+      <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Grid Height="22">
+              <Border Height="4" CornerRadius="2" Background="{DynamicResource Surface2Brush}" VerticalAlignment="Center"/>
+              <Track Name="PART_Track" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value, Mode=TwoWay}"
+                     IsDirectionReversed="{TemplateBinding IsDirectionReversed}" Orientation="Horizontal">
+                <Track.DecreaseButton><RepeatButton Name="PART_DecreaseButton" Theme="{StaticResource QSliderDec}"/></Track.DecreaseButton>
+                <Track.IncreaseButton><RepeatButton Name="PART_IncreaseButton" Theme="{StaticResource QSliderInc}"/></Track.IncreaseButton>
+                <Thumb Name="thumb" Theme="{StaticResource QSliderThumb}"/>
+              </Track>
+            </Grid>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- list rows standing in for WPF's DataGrid rows (ListBox Classes="Grid") and sidebar nav items (ListBoxItem Classes="NavItem") -->
+      <ControlTheme x:Key="QRowItem" TargetType="ListBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="MinHeight" Value="28"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Panel>
+              <Border Name="hv" Background="{DynamicResource HoverBrush}" Opacity="0"/>
+              <Border Name="bd" Background="{TemplateBinding Background}">
+                <ContentPresenter Name="cp" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Padding="{TemplateBinding Padding}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"/>
+              </Border>
+            </Panel>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Border#hv"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.22"/></Transitions></Setter></Style>
+        <Style Selector="^:pointerover /template/ Border#hv"><Setter Property="Opacity" Value="1"/><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.12"/></Transitions></Setter></Style>
+        <Style Selector="^:selected /template/ Border#bd"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/></Style>
+      </ControlTheme>
+      <ControlTheme x:Key="QNavItem" TargetType="ListBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Panel Margin="0,1">
+              <Border Name="hv" CornerRadius="6" Background="{DynamicResource HoverBrush}" Opacity="0"/>
+              <Border Name="bd" CornerRadius="6" Padding="10,7" Background="Transparent">
+                <ContentPresenter Name="cp" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+              </Border>
+            </Panel>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Border#hv"><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.22"/></Transitions></Setter></Style>
+        <Style Selector="^:pointerover /template/ Border#hv"><Setter Property="Opacity" Value="1"/><Setter Property="Transitions"><Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.12"/></Transitions></Setter></Style>
+        <Style Selector="^:selected /template/ Border#bd"><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/></Style>
+      </ControlTheme>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- ================= Window ================= -->
+  <Style Selector=":is(Window)">
+    <Setter Property="Background" Value="{DynamicResource BgBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="UseLayoutRounding" Value="True"/>
+  </Style>
+  <Style Selector="PopupRoot">
+    <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+    <Setter Property="FontSize" Value="13"/>
+  </Style>
+
+  <!-- ================= Text ================= -->
+  <Style Selector="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+  <Style Selector="TextBlock.Icon">
+    <Setter Property="FontSize" Value="16"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="FlowDirection" Value="LeftToRight"/>
+  </Style>
+  <Style Selector="TextBlock.Dim">
+    <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}"/>
+    <Setter Property="FontSize" Value="12"/>
+  </Style>
+  <Style Selector="TextBlock.H1">
+    <Setter Property="FontSize" Value="20"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+  </Style>
+  <Style Selector="TextBlock.H2">
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    <Setter Property="Margin" Value="0,0,0,8"/>
+  </Style>
+  <Style Selector="TextBlock.Label">
+    <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Margin" Value="2,0,2,5"/>
+  </Style>
+  <!-- legacy lower-case classes used by the first Linux / macOS screens -->
+  <Style Selector="TextBlock.dim">
+    <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}"/>
+    <Setter Property="FontSize" Value="12"/>
+  </Style>
+
+  <Style Selector="Border.Card">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="8"/>
+    <Setter Property="Padding" Value="14"/>
+  </Style>
+
+  <!-- ================= Lists ================= -->
+  <Style Selector="ListBox">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+  </Style>
+  <Style Selector="ListBoxItem.NavItem"><Setter Property="Theme" Value="{StaticResource QNavItem}"/></Style>
+  <Style Selector="ListBox.NavList > ListBoxItem"><Setter Property="Theme" Value="{StaticResource QNavItem}"/></Style>
+  <Style Selector="ListBox.Grid > ListBoxItem"><Setter Property="Theme" Value="{StaticResource QRowItem}"/></Style>
+  <Style Selector="ListBoxItem.Row"><Setter Property="Theme" Value="{StaticResource QRowItem}"/></Style>
+
+  <!-- column header of a grid list (WPF DataGridColumnHeader) -->
+  <Style Selector="Border.ColHeader">
+    <Setter Property="Background" Value="{DynamicResource SidebarBrush}"/>
+    <Setter Property="Padding" Value="8,6"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+    <Setter Property="BorderThickness" Value="0,0,1,1"/>
+    <Setter Property="Cursor" Value="Hand"/>
+  </Style>
+  <Style Selector="Border.ColHeader:pointerover"><Setter Property="Background" Value="{DynamicResource HoverBrush}"/></Style>
+  <Style Selector="Border.ColHeader TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <!-- grid cell padding (WPF DataGridCell: Padding 8,0) -->
+  <Style Selector=":is(Control).Cell"><Setter Property="Margin" Value="8,0"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+
+  <Style Selector="Menu">
+    <Setter Property="Background" Value="Transparent"/>
+  </Style>
+</Styles>

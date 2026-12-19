@@ -3,14 +3,15 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:v="clr-namespace:QDM.Views"
         xmlns:core="clr-namespace:QDM.Core"
-        Title="{Binding [VideoTitle], Source={x:Static core:Loc.Instance}}" Width="680" SizeToContent="Height" ResizeMode="NoResize">
+        xmlns:qc="clr-namespace:QDM.Core;assembly=QDM.Core"
+        Title="{Binding [VideoTitle], Source={x:Static qc:Loc.Instance}}" Width="680" SizeToContent="Height" ResizeMode="NoResize">
     <StackPanel Margin="24,20,24,20">
-        <TextBlock Text="{Binding [PageUrl], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+        <TextBlock Text="{Binding [PageUrl], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
         <Grid Margin="0,0,0,14">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <TextBox x:Name="UrlBox" FlowDirection="LeftToRight"/>
             <Button Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource PrimaryBtn}" Click="Analyze_Click" x:Name="AnalyzeBtn">
-                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="13" Foreground="White" Margin="0,0,8,0"/><TextBlock Text="{Binding [GetFormats], Source={x:Static core:Loc.Instance}}"/></StackPanel>
+                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="13" Foreground="White" Margin="0,0,8,0"/><TextBlock Text="{Binding [GetFormats], Source={x:Static qc:Loc.Instance}}"/></StackPanel>
             </Button>
         </Grid>
 
@@ -38,35 +39,35 @@
         <Grid Margin="0,0,0,12">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="170"/><ColumnDefinition Width="12"/><ColumnDefinition Width="110"/></Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="{Binding [Format], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+                <TextBlock Text="{Binding [Format], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
                 <ComboBox x:Name="FormatBox"/>
             </StackPanel>
             <StackPanel Grid.Column="2">
-                <TextBlock Text="{Binding [Queue], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+                <TextBlock Text="{Binding [Queue], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
                 <ComboBox x:Name="QueueBox" DisplayMemberPath="Name"/>
             </StackPanel>
             <StackPanel Grid.Column="4">
-                <TextBlock Text="{Binding [Connections], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+                <TextBlock Text="{Binding [Connections], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
                 <ComboBox x:Name="ConnBox"/>
             </StackPanel>
         </Grid>
 
-        <TextBlock Text="{Binding [SaveTo], Source={x:Static core:Loc.Instance}}" Style="{StaticResource Label}"/>
+        <TextBlock Text="{Binding [SaveTo], Source={x:Static qc:Loc.Instance}}" Style="{StaticResource Label}"/>
         <Grid Margin="0,0,0,10">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <TextBox x:Name="FolderBox" FlowDirection="LeftToRight"/>
-            <Button Grid.Column="1" Margin="8,0,0,0" Content="{Binding [Browse], Source={x:Static core:Loc.Instance}}" Click="Browse_Click"/>
+            <Button Grid.Column="1" Margin="8,0,0,0" Content="{Binding [Browse], Source={x:Static qc:Loc.Instance}}" Click="Browse_Click"/>
         </Grid>
         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-            <CheckBox x:Name="SubsCheck" Content="{Binding [Subtitles], Source={x:Static core:Loc.Instance}}" Margin="0,0,24,0"/>
-            <CheckBox x:Name="PlaylistCheck" Content="{Binding [Playlist], Source={x:Static core:Loc.Instance}}"/>
+            <CheckBox x:Name="SubsCheck" Content="{Binding [Subtitles], Source={x:Static qc:Loc.Instance}}" Margin="0,0,24,0"/>
+            <CheckBox x:Name="PlaylistCheck" Content="{Binding [Playlist], Source={x:Static qc:Loc.Instance}}"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="{Binding [Cancel], Source={x:Static core:Loc.Instance}}" IsCancel="True" MinWidth="90"/>
-            <Button Content="{Binding [DownloadLater], Source={x:Static core:Loc.Instance}}" Margin="8,0" Click="Later_Click"/>
+            <Button Content="{Binding [Cancel], Source={x:Static qc:Loc.Instance}}" IsCancel="True" MinWidth="90"/>
+            <Button Content="{Binding [DownloadLater], Source={x:Static qc:Loc.Instance}}" Margin="8,0" Click="Later_Click"/>
             <Button x:Name="StartBtn" Style="{StaticResource PrimaryBtn}" MinWidth="150" IsDefault="True" Click="Start_Click">
-                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE896;" Style="{StaticResource Icon}" FontSize="13" Foreground="White" Margin="0,0,8,0"/><TextBlock Text="{Binding [StartNow], Source={x:Static core:Loc.Instance}}"/></StackPanel>
+                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE896;" Style="{StaticResource Icon}" FontSize="13" Foreground="White" Margin="0,0,8,0"/><TextBlock Text="{Binding [StartNow], Source={x:Static qc:Loc.Instance}}"/></StackPanel>
             </Button>
         </StackPanel>
     </StackPanel>

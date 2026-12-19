@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Windows side of QDM.Platform: DPAPI, registry, Task Scheduler, Explorer, Defender, NSIS updates.
+       Plain Win32 / registry calls only: no WPF or WinForms here. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>QDM.Platform.Windows</RootNamespace>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SupportedOSPlatformVersion>7.0</SupportedOSPlatformVersion>
+    <NoWarn>CA1416;SYSLIB0057</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\QDM.Platform.Abstractions\QDM.Platform.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

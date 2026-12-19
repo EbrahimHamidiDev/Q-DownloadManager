@@ -1,0 +1,14 @@
+<Project>
+  <!-- Shared by the cross-platform projects (Core, Platform.*, Desktop). src/QDM/QDM.csproj sets its own
+       values, which win over these, so the Windows build and installer are unchanged. -->
+  <PropertyGroup>
+    <Version>1.2.0</Version>
+    <Authors>Ebrahim Hamidi Mehr</Authors>
+    <Company>Ebrahim Hamidi Mehr</Company>
+    <Product>QDM - Q Download Manager</Product>
+    <Copyright>Copyright © 2026 Ebrahim Hamidi Mehr</Copyright>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+</Project>

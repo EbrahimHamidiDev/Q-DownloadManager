@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=QDM
+GenericName=Download Manager
+Comment=Q Download Manager
+Exec=QDM %u
+Icon=qdm
+Terminal=false
+Categories=Network;FileTransfer;
+MimeType=x-scheme-handler/qdm;x-scheme-handler/magnet;
+StartupWMClass=QDM

@@ -17,6 +17,9 @@ namespace QDM.Core
 
     public static class Ui
     {
+        /// <summary>Persian: right-to-left. English: left-to-right.</summary>
+        public static FlowDirection Flow => Loc.IsFa ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+
         /// <summary>Inter for Latin text and digits, Vazirmatn for Persian (WPF falls back per glyph), Segoe UI last.</summary>
         public static readonly FontFamily AppFont = new(new Uri("pack://application:,,,/"), "./Assets/Fonts/#Inter, ./Assets/Fonts/#Vazirmatn, Segoe UI");
 
@@ -73,7 +76,7 @@ namespace QDM.Core
         {
             if (w == null) return;
             w.FlowDirection = FlowDirection.LeftToRight;
-            if (w.Content is FrameworkElement fe) fe.FlowDirection = Loc.Instance.Flow;
+            if (w.Content is FrameworkElement fe) fe.FlowDirection = Ui.Flow;
         }
 
         /// <summary>Fade + slight upward slide (GPU-friendly: opacity and render transform only).</summary>
